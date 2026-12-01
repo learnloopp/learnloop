@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLoop – Adaptive Learning Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1226; --bg2:#171a36; --card:#1d2142; --line:#2e3363; --ink:#eef0ff; --mute:#9ea4d6;
+  --echo:#ffb454; --echo2:#ff7a59; --ok:#5fd6a0; --bad:#ff6b7d; --accent:#7c83ff;
+  --r:16px;
+}
+:root[data-theme="light"]{
+  --bg:#f6f4ef; --bg2:#ffffff; --card:#ffffff; --line:#dedacd; --ink:#1b1d3a; --mute:#5d6188;
+  --echo:#d9780f; --echo2:#c8452a; --ok:#168a5a; --bad:#c2263d; --accent:#4b52d6;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:1.4rem;font-weight:700;cursor:pointer}
+.logo i{width:26px;height:26px;border-radius:50%;border:3px solid var(--echo);box-shadow:0 0 0 5px color-mix(in srgb,var(--echo) 25%,transparent),0 0 0 11px color-mix(in srgb,var(--echo) 10%,transparent)}
+nav{display:flex;gap:6px}
+nav button,.tab{background:none;border:1px solid transparent;padding:7px 14px;border-radius:999px;color:var(--mute)}
+nav button.on,.tab.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+nav button:hover,.tab:hover{color:var(--ink)}
+.hero{position:relative;text-align:center;padding:56px 0 30px;overflow:hidden}
+.ripples{position:absolute;left:50%;top:150px;width:0;height:0;pointer-events:none}
+.ripples span{position:absolute;border:2px solid var(--echo);border-radius:50%;opacity:0;width:600px;height:600px;margin:-300px 0 0 -300px;animation:rip 6s infinite ease-out;transform:scale(.1)}
+.ripples span:nth-child(2){animation-delay:2s}.ripples span:nth-child(3){animation-delay:4s}
+@keyframes rip{0%{transform:scale(.1);opacity:.5}100%{transform:scale(1);opacity:0}}
+.eyebrow{letter-spacing:.18em;font-size:.75rem;color:var(--echo);font-weight:700;text-transform:uppercase}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:10px 0 12px}
+.hero p{color:var(--mute);max-width:560px;margin:0 auto}
+.panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin:28px auto;max-width:720px}
+label.l{display:block;font-size:.8rem;color:var(--mute);margin:16px 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:14px 16px;border-radius:12px;font:inherit;font-size:1.05rem}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:.92rem}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip:hover{border-color:var(--accent)}
+.go{margin-top:22px;width:100%;background:linear-gradient(90deg,var(--echo),var(--echo2));border:0;color:#1a1020;font-weight:700;padding:14px;border-radius:12px;font-size:1.05rem}
+.go:hover{filter:brightness(1.07)}
+.go:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{font-size:.82rem;color:var(--mute);margin-top:12px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0 40px}
+.feat div{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.feat b{display:block;font-family:Fraunces,serif;margin-bottom:4px}
+.feat span{font-size:.88rem;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px}
+.jh{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-top:10px}
+.jh h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.badge{font-size:.78rem;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--echo) 18%,transparent);color:var(--echo);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:14px}
+.card h3{font-size:1.15rem;margin-bottom:8px}
+.hook{border-left:4px solid var(--echo);background:color-mix(in srgb,var(--echo) 8%,var(--card))}
+.simple{border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+ul.p{padding-left:20px}
+svg.map{width:100%;height:auto;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r)}
+.node{cursor:pointer}
+.node rect,.node circle{fill:var(--card);stroke:var(--accent);stroke-width:2;transition:.2s}
+.node:hover rect,.node.sel rect{fill:var(--accent)}
+.node text{fill:var(--ink);font:700 13px Manrope,sans-serif;text-anchor:middle;pointer-events:none}
+.node:hover text,.node.sel text{fill:#fff}
+.edge{stroke:var(--line);stroke-width:2}
+.elab{fill:var(--mute);font:11px Manrope,sans-serif;text-anchor:middle}
+.core circle{fill:var(--echo);stroke:none}.core text{fill:#1a1020;font:700 13px Manrope,sans-serif;text-anchor:middle}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);padding:12px 16px;border-radius:12px;margin-top:8px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--echo),var(--echo2));transition:width .4s}
+.dots{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--mute)}
+.lvl{display:inline-flex;gap:3px}.lvl b{width:14px;height:6px;border-radius:3px;background:var(--line)}.lvl b.f{background:var(--echo)}
+.chat{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{padding:10px 14px;border-radius:14px;max-width:85%}
+.msg.u{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.a{background:var(--bg);border:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{background:var(--accent);border:0;color:#fff;padding:0 20px;border-radius:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.stat b{font:700 2rem Fraunces,serif;display:block;color:var(--echo)}
+.stat span{color:var(--mute);font-size:.85rem}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.btn2{background:var(--bg);border:1px solid var(--line);padding:9px 16px;border-radius:999px}
+.btn2:hover{border-color:var(--accent)}
+.hide{display:none!important}
+footer{padding:30px 0 40px;color:var(--mute);font-size:.82rem;text-align:center}
+.toast{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.85rem;color:var(--mute);margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){.ripples span{animation:none}}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.pill small{color:var(--mute);font-weight:500}
+.xpbar{height:6px;width:60px;background:var(--bg);border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--echo),var(--echo2))}
+nav{flex-wrap:wrap}
+nav button .cnt{background:var(--echo2);color:#fff;border-radius:999px;padding:0 7px;font-size:.72rem;margin-left:6px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 26px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px}
+.mini b{font-family:Fraunces,serif;font-size:1.05rem;display:block}.mini span{color:var(--mute);font-size:.85rem}
+.sec{font-family:Fraunces,serif;font-size:1.5rem;margin:30px 0 12px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:left}
+.tcard:hover{border-color:var(--echo)}
+.tcard .ic{font-size:1.6rem}.tcard b{display:block;font-family:Fraunces,serif;margin:4px 0}
+.mbar{height:6px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:8px}.mbar i{display:block;height:100%;background:var(--ok)}
+.sci{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sci div{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.sci b{color:var(--echo);display:block;margin-bottom:4px}.sci span{font-size:.88rem;color:var(--mute)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.btn3{background:linear-gradient(90deg,var(--echo),var(--echo2));color:#1a1020;border:0;font-weight:700;padding:11px 20px;border-radius:999px}
+.ctl{display:flex;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
+.key{border-left:4px solid var(--accent)}
+.term{border-bottom:2px dotted var(--echo);cursor:help}
+.defbox{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:14px 16px;border-radius:12px;font:inherit;resize:vertical;margin-top:10px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ghost{background:var(--bg)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.ghost.rec{border-color:var(--bad)!important;color:var(--bad)!important}
+.conf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;color:var(--mute);font-size:.88rem}
+.myth{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.myth:hover{border-color:var(--echo)}
+.myth .mh{display:block;font-size:.75rem;font-weight:700;color:var(--bad);letter-spacing:.06em;text-transform:uppercase}
+.myth .rv{display:block;margin-top:8px;color:var(--ok);font-weight:500}
+.myth small{display:block;color:var(--mute);margin-top:6px}
+.dl dt{font-weight:700;margin-top:10px}.dl dd{color:var(--mute);margin:0}
+.res{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.tagok,.tagno{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.85rem;margin:3px 4px 3px 0}
+.tagok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tagno{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.flash h3{font-size:1.5rem}.ans{margin-top:14px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.rate{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
+.rate button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.rate button small{display:block;color:var(--mute);font-size:.75rem}
+.rate button:hover{border-color:var(--echo)}
+.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bdg{background:var(--bg2);border:1px dashed var(--line);border-radius:var(--r);padding:12px;text-align:center;opacity:.5}
+.bdg.on{opacity:1;border:1px solid var(--echo)}.bdg span{font-size:1.7rem;display:block}.bdg small{display:block;color:var(--mute);font-size:.72rem}
+#tst{position:fixed;top:78px;right:14px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 28px)}
+.tst{background:var(--card);border:1px solid var(--echo);border-radius:12px;padding:10px 16px;box-shadow:0 8px 30px #0006;animation:in .3s}
+.tst.big{background:linear-gradient(90deg,var(--echo),var(--echo2));color:#1a1020;font-weight:700;border:0}
+@keyframes in{from{transform:translateY(-10px);opacity:0}}
+.cf{position:fixed;top:-14px;width:8px;height:12px;z-index:95;animation:fall 2.2s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg);opacity:.8}}
+#tour{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--card);border:2px solid var(--echo);border-radius:var(--r);padding:18px;z-index:80;box-shadow:0 12px 50px #0008}
+#tour h3{font-size:1.15rem}#tour p{color:var(--mute);margin:6px 0 12px}
+.tdots{display:flex;gap:5px;margin-bottom:10px}.tdots i{height:5px;flex:1;background:var(--line);border-radius:4px}.tdots i.on{background:var(--echo)}
+.trow{display:flex;gap:8px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
+@media(max-width:700px){.hud{order:3;width:100%}}
+input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:14px 16px;border-radius:12px;font:inherit;font-size:1.2rem}input[type=password]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ovl{position:fixed;inset:0;z-index:120;background:var(--bg);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:36px 16px}
+.ovl.modal{background:#000b;align-items:center}
+.abox{width:min(560px,100%)}.abox h2{font-size:1.8rem}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:20px 0}
+.uc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 10px;text-align:center}
+.uc:hover{border-color:var(--echo)}.uc span{font-size:2.2rem;display:block}.uc b{display:block;font-family:Fraunces,serif}.uc small{color:var(--mute)}
+select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:12px 14px;border-radius:12px;font:inherit}
+.chip.av{font-size:1.3rem;padding:4px 12px}
+.err{color:var(--bad);min-height:1.4em;margin-top:8px;font-size:.9rem}.err.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" onclick="go('home')"><i></i>LearnLoop</div>
+    <div class="hud" id="hud" aria-live="polite"></div>
+    <nav>
+      <button id="n-home" class="on" onclick="go('home')">Learn</button>
+      <button id="n-echo">Loop Review</button>
+      <button id="n-focus">Focus</button>
+      <button id="n-dash" onclick="go('dash')">Progress</button>
+      <button onclick="toggleTheme()" aria-label="Toggle theme">&#9680;</button>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <main id="v-home">
+    <section class="hero">
+      <div class="ripples"><span></span><span></span><span></span></div>
+      <div class="eyebrow">Creative &amp; Experimental AI Project</div>
+      <h1>Learn anything,<br>one curious question at a time.</h1>
+      <p>Tell LearnLoop a topic. It turns it into a personal mini-journey: explanation, concept map, adaptive quiz and a real-world challenge.</p>
+      <div class="panel" style="text-align:left">
+        <label class="l" for="topic">What do you want to learn?</label>
+        <input id="topic" type="text" placeholder="e.g. Photosynthesis, Neural networks, Compound interest…" autocomplete="off">
+        <div class="chips" style="margin-top:10px" id="sugg"></div>
+        <label class="l">Your level</label>
+        <div class="chips" id="lv"></div>
+        <label class="l">Preferred learning style</label>
+        <div class="chips" id="st"></div>
+        <button class="go" onclick="start()">Generate my journey →</button>
+        <div class="note">Demo mode: 7 topics have hand-written lessons. Any other topic gets a template journey. In the full build, a large-language-model API replaces this step.</div>
+      </div>
+    </section>
+    <div id="homex"></div>
+    <section class="feat">
+      <div><b>Personal explanations</b><span>Beginner, intermediate or advanced.</span></div>
+      <div><b>Ask-anything tutor</b><span>Follow-up questions in plain language.</span></div>
+      <div><b>Visual concept maps</b><span>Click nodes to explore connections.</span></div>
+      <div><b>Adaptive quizzes</b><span>Difficulty moves with your answers.</span></div>
+      <div><b>Real-world challenges</b><span>Apply it in a small activity.</span></div>
+      <div><b>Progress dashboard</b><span>Scores and areas to revise.</span></div>
+    </section>
+  </main>
+
+  <!-- JOURNEY -->
+  <main id="v-j" class="hide">
+    <div class="jh"><div><span class="badge" id="jb"></span><h2 id="jt"></h2></div><button class="btn2" onclick="go('home')">← New topic</button></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="pane"></div>
+  </main>
+
+  <!-- DASH -->
+  <main id="v-dash" class="hide">
+    <div class="jh"><h2>Your progress</h2><button class="btn2" onclick="resetData()">Reset data</button></div>
+    <div id="dash" style="margin-top:18px"></div>
+  </main>
+
+  <main id="v-echo" class="hide"><div class="jh"><h2>Loop Review</h2></div><div id="echo" style="margin-top:14px"></div></main>
+  <main id="v-focus" class="hide"><div class="jh"><h2>Focus zone</h2></div><div id="focus" style="margin-top:14px"></div></main>
+  <div id="tst" aria-live="polite"></div>
+  <footer>LearnLoop · Hackathon prototype · AI answers may contain errors, so please verify important facts. Progress is stored only in your browser; no personal data is collected.</footer>
+</div>
+
+<script>let USER=null;const K={users:"lp_users",mem:()=>"lp_mem_"+USER,pf:()=>"lp_pf_"+USER};</script>
+<script>
+/* ============ KNOWLEDGE BASE (demo content; replace with LLM API) ============ */
+const KB = {
+ photosynthesis:{
+  name:"Photosynthesis", icon:"🌿",
+  explain:{
+   1:"Plants make their own food. They take in sunlight, water and carbon dioxide, and turn them into sugar. Oxygen is released as a by-product, which is the oxygen we breathe.",
+   2:"Photosynthesis happens in chloroplasts. In the light reactions (thylakoid membranes), light energy splits water, releases oxygen, and makes the energy carriers ATP and NADPH. In the Calvin cycle (stroma), those carriers power the conversion of CO₂ into sugar.",
+   3:"Light reactions: photosystem II oxidises water, electrons flow through the transport chain building a proton gradient used by ATP synthase, and photosystem I reduces NADP⁺ to NADPH. The Calvin cycle: RuBisCO carboxylates RuBP into 3-PGA, which is reduced to G3P using ATP/NADPH, and RuBP is regenerated. RuBisCO also binds O₂ (photorespiration), which C4 and CAM plants have evolved to avoid."},
+  hook:{visual:"Picture a tiny solar-powered kitchen inside every leaf cell: sunlight in, sugar and oxygen out.",story:"Imagine a leaf as a bakery that opens at sunrise. Sunlight is the oven's power, water and air are the ingredients, and sugar is the bread it bakes all day.",practical:"Why does a plant in a dark cupboard turn pale and weak? Without light, its food factory simply can't run."},
+  reteach:"Think of it as a recipe: sunlight + water + carbon dioxide → sugar + oxygen. A second example: a solar panel turns light into electricity; a leaf turns light into stored food.",
+  map:{center:"Photosynthesis",nodes:[
+   {t:"Sunlight",e:"powers",d:"Light energy is absorbed by chlorophyll, the green pigment in chloroplasts."},
+   {t:"Water (H₂O)",e:"is split",d:"Water is split in the light reactions, releasing electrons, protons and O₂."},
+   {t:"Light reactions",e:"make",d:"Occur in the thylakoid membranes. Products: ATP, NADPH and oxygen."},
+   {t:"Calvin cycle",e:"uses ATP + NADPH",d:"Occurs in the stroma. Fixes CO₂ into sugar using the enzyme RuBisCO."},
+   {t:"CO₂",e:"is fixed",d:"Enters the leaf through stomata and becomes part of sugar molecules."},
+   {t:"Glucose + O₂",e:"outputs",d:"Sugar stores energy for the plant; oxygen is released to the air."}]},
+  quiz:[
+   {d:1,tag:"Inputs & outputs",q:"Which gas do plants release as a by-product of photosynthesis?",o:["Carbon dioxide","Oxygen","Nitrogen","Methane"],a:1,x:"Oxygen comes from splitting water molecules."},
+   {d:1,tag:"Inputs & outputs",q:"Which gas do plants take in for photosynthesis?",o:["Oxygen","Hydrogen","Carbon dioxide","Helium"],a:2,x:"CO₂ enters through stomata and is turned into sugar."},
+   {d:2,tag:"Where it happens",q:"Where in the chloroplast do the light reactions occur?",o:["Stroma","Thylakoid membranes","Nucleus","Cell wall"],a:1,x:"Thylakoid membranes hold the photosystems."},
+   {d:2,tag:"Light reactions",q:"Which two products of the light reactions feed the Calvin cycle?",o:["ATP and NADPH","Glucose and O₂","CO₂ and H₂O","DNA and RNA"],a:0,x:"ATP and NADPH supply the energy and reducing power."},
+   {d:3,tag:"Calvin cycle",q:"Which enzyme fixes CO₂ in the Calvin cycle?",o:["ATP synthase","Catalase","RuBisCO","Amylase"],a:2,x:"RuBisCO attaches CO₂ to RuBP."},
+   {d:3,tag:"Light reactions",q:"Where does the O₂ released by photosynthesis come from?",o:["Splitting of water","Breakdown of CO₂","Breakdown of glucose","Air in the soil"],a:0,x:"Photosystem II oxidises water, releasing O₂."}],
+  challenge:"Leaf-light experiment: put two similar small plants (or cress seedlings) in different spots, one by a bright window and one in a dark cupboard. Take a photo and write 2 notes each day for 5 days. Then explain the difference using the words 'light reactions' and 'sugar'.",
+  qa:[{k:["why","green","chlorophyll"],a:"Plants look green because chlorophyll absorbs mostly red and blue light and reflects green."},{k:["night","dark"],a:"The light reactions need light, so photosynthesis slows or stops at night. Plants still respire, using stored sugar."},{k:["rubisco"],a:"RuBisCO is the enzyme that attaches CO₂ to RuBP, the first step of the Calvin cycle. It's the most abundant enzyme on Earth."},{k:["oxygen","o2"],a:"The oxygen comes from water, not CO₂. Photosystem II splits H₂O and releases O₂."}]},
+
+ "neural networks":{
+  name:"Neural Networks", icon:"🧠",
+  explain:{
+   1:"A neural network is a computer program loosely inspired by the brain. It learns patterns from lots of examples, like learning to tell cats from dogs by seeing many photos, instead of following hand-written rules.",
+   2:"A network is made of layers of simple units (neurons). Each connection has a weight, a number saying how important that signal is. Inputs flow forward, each neuron applies an activation function, and the output is compared to the right answer. The weights are then nudged to reduce the error, repeated many times.",
+   3:"Training minimises a loss function with gradient descent. Backpropagation applies the chain rule to compute the gradient of the loss with respect to every weight. Non-linear activations (ReLU, sigmoid) let networks model complex functions. Key concerns: overfitting (memorising training data), regularisation, learning rate and generalisation."},
+  hook:{visual:"Imagine a web of dimmer switches. Training slowly adjusts each switch until the right pattern lights up.",story:"A student studies thousands of flashcards. Each wrong answer makes her adjust her intuition a little, until she rarely gets one wrong.",practical:"Your phone's face unlock and spam filter both use networks that learned from examples rather than rules."},
+  reteach:"Think of teaching a child to recognise apples: you show many apples and correct mistakes. The network does the same with numbers. Another example: tuning a radio dial until the sound is clear.",
+  map:{center:"Neural network",nodes:[
+   {t:"Input layer",e:"receives",d:"Raw data such as pixel values or word embeddings."},
+   {t:"Hidden layers",e:"transform",d:"Layers of neurons that combine inputs into higher-level features."},
+   {t:"Weights",e:"scale signals",d:"Numbers on connections that are learned during training."},
+   {t:"Activation",e:"adds non-linearity",d:"Functions like ReLU let the network model curved, complex patterns."},
+   {t:"Loss",e:"measures error",d:"A score of how wrong the output is compared with the truth."},
+   {t:"Backpropagation",e:"updates weights",d:"Computes how each weight affects the loss so gradient descent can improve it."}]},
+  quiz:[
+   {d:1,tag:"Basics",q:"What are neural networks loosely inspired by?",o:["The brain","The sun","Calculators","Spreadsheets"],a:0,x:"The idea comes from networks of biological neurons."},
+   {d:1,tag:"Basics",q:"How does a neural network mainly learn?",o:["From examples (data)","By being told every rule","By copying the internet live","It doesn't learn"],a:0,x:"It adjusts itself using many examples."},
+   {d:2,tag:"Weights",q:"What do 'weights' represent?",o:["The computer's memory size","Strength of connections between neurons","Number of layers","Training time"],a:1,x:"Weights scale signals and are what the network learns."},
+   {d:2,tag:"Activation",q:"Why use an activation function?",o:["To make training faster only","To store data","To add non-linearity","To delete weights"],a:2,x:"Without it, stacked layers collapse into one linear transformation."},
+   {d:3,tag:"Training",q:"Which algorithm computes gradients of the loss for every weight?",o:["Backpropagation","Quicksort","Dijkstra","K-means"],a:0,x:"Backprop applies the chain rule layer by layer."},
+   {d:3,tag:"Overfitting",q:"What is overfitting?",o:["Training too briefly","Memorising training data and failing on new data","Using too few layers","Using a low learning rate"],a:1,x:"The model fits noise instead of general patterns."}],
+  challenge:"Teachable Machine challenge: open a free in-browser tool such as Google Teachable Machine, train a model on 3 classes using your webcam (for example pen, mug, phone), then test it with tricky angles. Write down 2 cases where it fails and guess why (hint: data variety).",
+  qa:[{k:["backprop","backpropagation"],a:"Backpropagation efficiently computes how much each weight contributed to the error using the chain rule, so gradient descent knows which way to nudge it."},{k:["deep"],a:"'Deep' simply means many hidden layers. More layers let the network build features from simple to abstract."},{k:["overfit"],a:"Overfitting is when a model memorises training data. Fixes include more data, dropout, regularisation and early stopping."},{k:["brain"],a:"Neural networks are only loosely inspired by the brain. Real neurons are far more complex than the units in the code."}]},
+
+ "compound interest":{
+  name:"Compound Interest", icon:"📈",
+  explain:{
+   1:"Compound interest means you earn interest on your money and also on the interest you already earned. Over time, your savings grow faster and faster, like a snowball rolling downhill.",
+   2:"With simple interest you earn on the original amount only. With compounding, each period's interest is added to the balance: A = P(1 + r/n)^(nt). The more often it compounds and the longer you stay invested, the larger the effect. The 'Rule of 72' estimates doubling time: 72 ÷ rate%.",
+   3:"Effective annual rate EAR = (1 + r/n)ⁿ − 1, so 12% nominal compounded monthly gives about 12.68%. Continuous compounding is A = Pe^(rt). Real returns need adjusting for inflation: (1+nominal)/(1+inflation) − 1. Compounding also works against borrowers: credit-card balances grow the same way."},
+  hook:{visual:"Imagine a snowball rolling downhill: the bigger it gets, the more snow it picks up each turn.",story:"Two friends save: Asha starts at 22, Ravi at 32. Ravi saves more each month but Asha still ends up with more, because her money had 10 extra years to snowball.",practical:"Your savings account, a mutual fund and a loan all use compounding. It helps savers and hurts borrowers."},
+  reteach:"Think of a plant that grows seeds that grow more plants. Each season, there are more plants making seeds. Example: ₹100 at 10% becomes ₹110, then ₹121, and the extra ₹1 is interest-on-interest.",
+  map:{center:"Compound interest",nodes:[
+   {t:"Principal",e:"starts with",d:"The original amount you invest or borrow."},
+   {t:"Rate",e:"grows by",d:"The percentage added each period."},
+   {t:"Time",e:"amplifies",d:"The longer the money stays, the bigger the snowball effect."},
+   {t:"Compounding frequency",e:"boosts",d:"Monthly compounding earns slightly more than yearly at the same rate."},
+   {t:"Interest-on-interest",e:"creates",d:"The key difference from simple interest."},
+   {t:"Rule of 72",e:"estimates",d:"Years to double ≈ 72 ÷ annual rate (%)."}]},
+  quiz:[
+   {d:1,tag:"Basics",q:"Compound interest is earned on...",o:["Only the original amount","The original amount plus past interest","Only the new deposits","Nothing"],a:1,x:"That's interest on interest."},
+   {d:1,tag:"Time",q:"Why does starting early help so much?",o:["Banks give bonuses","More time for compounding","Rates are always higher","Taxes vanish"],a:1,x:"Time is the biggest driver of compound growth."},
+   {d:2,tag:"Calculation",q:"₹1,000 at 10% a year, compounded annually. What is it worth after 2 years?",o:["₹1,200","₹1,210","₹1,100","₹1,250"],a:1,x:"1,000 → 1,100 → 1,210."},
+   {d:2,tag:"Rule of 72",q:"Using the Rule of 72, about how long to double money at 8% a year?",o:["6 years","9 years","12 years","15 years"],a:1,x:"72 ÷ 8 = 9."},
+   {d:3,tag:"Effective rate",q:"12% nominal compounded monthly gives an effective annual rate of about...",o:["12.00%","12.68%","13.50%","11.40%"],a:1,x:"(1 + 0.12/12)^12 − 1 ≈ 0.1268."},
+   {d:3,tag:"Inflation",q:"If nominal return is 8% and inflation is 5%, the real return is about...",o:["13%","3%","2.86%","8%"],a:2,x:"1.08 / 1.05 − 1 ≈ 2.86%."}],
+  challenge:"Build a mini-calculator: in a spreadsheet, put ₹5,000 at 8% for 30 years and compare simple vs compound growth in two columns. Then change the start age by 10 years and note how the final amount changes.",
+  qa:[{k:["simple"],a:"Simple interest = P × r × t, always on the original amount. Compound interest also earns on previously added interest."},{k:["72","double"],a:"The Rule of 72: years to double ≈ 72 ÷ rate (%). At 6% it's about 12 years."},{k:["loan","debt","credit"],a:"Compounding works against borrowers too. Unpaid credit-card balances grow by interest on interest."},{k:["often","frequency","monthly"],a:"More frequent compounding gives slightly more growth, but time and rate matter far more."}]},
+
+ "climate change":{
+  name:"Climate Change", icon:"🌍",
+  explain:{
+   1:"Some gases in the air, like carbon dioxide, act like a blanket that traps the Sun's heat. Burning coal, oil and gas adds more of these gases, so the Earth is slowly getting warmer.",
+   2:"The natural greenhouse effect keeps Earth about 33 °C warmer than it would otherwise be (roughly −18 °C instead of +15 °C). Human emissions, mainly CO₂ from fossil fuels plus methane and nitrous oxide, strengthen it. Effects include rising temperatures, melting ice, sea-level rise and more extreme weather.",
+   3:"Added greenhouse gases create a positive radiative forcing, an energy imbalance at the top of the atmosphere. Feedbacks amplify or dampen warming: ice-albedo (positive), water vapour (positive), clouds (uncertain). Climate sensitivity is the equilibrium warming for a doubling of CO₂, with a likely range of about 2.5–4 °C per IPCC AR6. Mitigation targets net-zero emissions; adaptation reduces impacts."},
+  hook:{visual:"Imagine Earth wrapped in a blanket that gets thicker every year we burn fuel.",story:"A greenhouse in winter stays warm because glass lets sunlight in but slows heat from leaving. The atmosphere does the same for the planet.",practical:"Your electricity, transport and food all have a carbon footprint. Small changes add up when millions of people make them."},
+  reteach:"Think of sleeping under a blanket: a little keeps you comfortable, a lot makes you too hot. Another example: a car parked in the sun gets hotter inside because heat gets trapped by the glass.",
+  map:{center:"Climate change",nodes:[
+   {t:"Sunlight",e:"warms",d:"Incoming solar energy heats the surface of the Earth."},
+   {t:"Greenhouse gases",e:"trap heat",d:"CO₂, methane and water vapour absorb outgoing infrared radiation."},
+   {t:"Fossil fuels",e:"emit",d:"Burning coal, oil and gas is the main human source of CO₂."},
+   {t:"Warming",e:"causes",d:"Rising average temperatures and shifting weather patterns."},
+   {t:"Ice melt & sea level",e:"raises",d:"Melting ice reduces reflectivity (albedo) and adds water to the oceans."},
+   {t:"Mitigation & adaptation",e:"respond",d:"Cut emissions, protect ecosystems and prepare communities."}]},
+  quiz:[
+   {d:1,tag:"Basics",q:"Which gas is the main one that humans add by burning fossil fuels?",o:["Oxygen","Carbon dioxide","Nitrogen","Argon"],a:1,x:"CO₂ is released when fossil fuels burn."},
+   {d:1,tag:"Basics",q:"What do greenhouse gases do?",o:["Block sunlight completely","Trap heat in the atmosphere","Cool the planet","Create oxygen"],a:1,x:"They absorb and re-emit heat radiation."},
+   {d:2,tag:"Greenhouse effect",q:"Without any natural greenhouse effect, Earth's average temperature would be about...",o:["+15 °C","+30 °C","−18 °C","−100 °C"],a:2,x:"The natural effect keeps us about 33 °C warmer."},
+   {d:2,tag:"Gases",q:"Which gas traps more heat per molecule over 20 years?",o:["Methane","Oxygen","Nitrogen","Helium"],a:0,x:"Methane is far more potent than CO₂, though shorter-lived."},
+   {d:3,tag:"Feedbacks",q:"Melting ice lowers Earth's reflectivity and causes more warming. This is a...",o:["Negative feedback","Positive feedback","Random effect","Mitigation"],a:1,x:"The ice-albedo feedback amplifies warming."},
+   {d:3,tag:"Sensitivity",q:"'Climate sensitivity' is the warming from...",o:["A doubling of CO₂","A 1% drop in sunlight","One volcanic eruption","One year of El Niño"],a:0,x:"It's the equilibrium temperature response to doubled CO₂."}],
+  challenge:"Footprint audit: for one day, list every use of electricity, transport and food. Estimate which 3 items are the biggest sources of emissions, choose one to change for a week, and note the result.",
+  qa:[{k:["ozone"],a:"The ozone hole and climate change are different problems. Ozone depletion came from CFCs, while warming comes mainly from CO₂ and other greenhouse gases."},{k:["weather","difference"],a:"Weather is what happens day to day; climate is the average over 30+ years."},{k:["sea","level"],a:"Sea levels rise from melting land ice and from warm water expanding."},{k:["methane"],a:"Methane (from livestock, landfills, gas leaks) traps much more heat than CO₂ per molecule but breaks down within about a decade."}]}
+};
+const SUGG=["Photosynthesis","Neural networks","Compound interest","Climate change"];
+const LEVELS=[["Beginner",1],["Intermediate",2],["Advanced",3]];
+const STYLES=[["Visual","visual"],["Story","story"],["Practical","practical"]];
+
+/* ============ STATE ============ */
+let S={level:2,style:"visual",tab:"learn",topic:null,data:null,quiz:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function load(){if(!USER)return[];try{return JSON.parse(localStorage.getItem(K.mem())||"[]")}catch(e){return[]}}
+function save(h){if(!USER)return;try{localStorage.setItem(K.mem(),JSON.stringify(h))}catch(e){}}
+let MEM=load();
+
+/* ============ HOME ============ */
+function chips(el,items,key,cur){
+  el.innerHTML=items.map(([l,v])=>`<button class="chip ${v===cur?'on':''}" data-v="${v}">${l}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;chips(el,items,key,S[key])});
+}
+function initHome(){
+  $("sugg").innerHTML=SUGG.map(s=>`<button class="chip" onclick="$('topic').value='${s}'">${s}</button>`).join("");
+  chips($("lv"),LEVELS,"level",S.level);chips($("st"),STYLES,"style",S.style);
+}
+$("topic").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+
+function findKB(t){
+  const k=t.trim().toLowerCase();
+  return KB[k]||Object.values(KB).find(v=>k&&(v.name.toLowerCase().includes(k)||k.includes(v.name.toLowerCase())||k.includes(v.name.toLowerCase().split(" ")[0])))||null;
+}
+/* Generic template used when topic isn't in the demo KB. An LLM would generate this. */
+function templateFor(topic){
+  const T=topic.replace(/\b\w/g,c=>c.toUpperCase());
+  return{name:T,icon:"✨",generic:true,
+   explain:{1:`${T} is a topic worth breaking into small pieces. Start by asking: what is it, what is it made of, and why does it matter to everyday life?`,
+    2:`To understand ${T} well, separate its core idea, its key parts, how those parts interact, and a worked example. Then test yourself by explaining it without notes.`,
+    3:`For an advanced grasp of ${T}, study its foundations, the edge cases where simple explanations fail, competing viewpoints, and how experts evaluate evidence in the field.`},
+   hook:{visual:`Sketch ${T} as a diagram of boxes and arrows before reading anything.`,story:`Imagine explaining ${T} to a curious friend over tea. What story would you tell?`,practical:`Where could you spot ${T} in your day today? Real examples make ideas stick.`},
+   reteach:`Try the "explain it to a 10-year-old" method for ${T}: one sentence for what it is, one for why it matters, one example.`,
+   map:{center:T,nodes:[{t:"Definition",e:"starts with",d:"A one-sentence description in your own words."},{t:"Key parts",e:"made of",d:"The 3–5 main components or ideas."},{t:"How it works",e:"explained by",d:"The process or mechanism connecting the parts."},{t:"Example",e:"shown by",d:"A concrete case you can picture."},{t:"Why it matters",e:"matters because",d:"Its impact on people, work or society."},{t:"Common mistakes",e:"watch out for",d:"Typical misunderstandings to avoid."}]},
+   quiz:[{d:1,tag:"Study method",q:`What's the best first step to understand ${T}?`,o:["Memorise a definition","Break it into key parts","Skip to advanced papers","Ignore examples"],a:1,x:"Chunking a topic into parts makes it manageable."},
+    {d:1,tag:"Study method",q:"Which helps ideas stick the most?",o:["Rereading only","Linking to real examples","Skimming headings","Highlighting everything"],a:1,x:"Concrete examples create stronger memory links."},
+    {d:2,tag:"Self-testing",q:"What is the most reliable way to check you understand something?",o:["Feeling familiar with it","Explaining it without notes","Reading it twice","Asking nobody"],a:1,x:"Retrieval practice exposes gaps."},
+    {d:2,tag:"Self-testing",q:"When you get a question wrong, the best response is to...",o:["Skip it","Review the idea then try a fresh example","Memorise the answer letter","Quit"],a:1,x:"Mistakes are useful feedback."},
+    {d:3,tag:"Critical thinking",q:`When researching ${T}, what is the strongest source type?`,o:["One anonymous post","Multiple reliable, cited sources","A single viral video","Whatever is first in search"],a:1,x:"Cross-checking reduces errors."},
+    {d:3,tag:"Critical thinking",q:"Why should AI answers be verified?",o:["They are always wrong","They can contain mistakes or outdated facts","They never cite","They are slower"],a:1,x:"Always cross-check important facts."}],
+   challenge:`Teach-back challenge: record a 60-second explanation of ${T} for a friend, using one real-world example. Then list 2 things you hesitated on. Those are the areas to revise.`,
+   qa:[]};
+}
+
+function start(){
+  const t=$("topic").value.trim();
+  if(!t){$("topic").focus();return}
+  const kb=findKB(t)||templateFor(t);
+  S.topic=t;S.data=kb;S.quiz=null;S.tab=S.style==="visual"?"map":"learn";
+  $("jb").textContent=`${kb.icon} ${LEVELS.find(l=>l[1]===S.level)[0]} · ${S.style}`;
+  $("jt").textContent=kb.name;
+  S.chat=[{r:"a",t:`Hi! I'm your LearnLoop tutor for ${kb.name}. Ask me anything${kb.generic?" (demo mode has limited answers for this topic)":""}.`}];
+  go("j");renderTabs();renderPane();
+}
+
+/* ============ JOURNEY ============ */
+const TABS=[["learn","Learn"],["map","Concept map"],["quiz","Quiz"],["challenge","Challenge"],["ask","Ask tutor"]];
+function renderTabs(){
+  $("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" class="tab ${S.tab===k?'on':''}" onclick="S.tab='${k}';renderTabs();renderPane()">${l}</button>`).join("");
+}
+function renderPane(){
+  const d=S.data,p=$("pane");
+  if(S.tab==="learn"){
+    p.innerHTML=`${d.generic?'<div class="toast">Template mode: this topic isn\'t in the demo library, so you see a structured study scaffold. A connected LLM would write a full custom lesson here.</div>':''}
+    <div class="card hook"><h3>Hook · ${S.style}</h3><p>${esc(d.hook[S.style])}</p></div>
+    <div class="card"><h3>Explanation (${LEVELS.find(l=>l[1]===S.level)[0]})</h3><p>${esc(d.explain[S.level])}</p></div>
+    <div class="row" style="margin:0 0 6px"><button onclick="S.tab='quiz';renderTabs();renderPane()">Test me →</button></div>`;
+  }else if(S.tab==="map"){renderMap(p)}
+  else if(S.tab==="quiz"){renderQuiz(p)}
+  else if(S.tab==="challenge"){
+    p.innerHTML=`<div class="card hook"><h3>🎯 Real-world challenge</h3><p>${esc(d.challenge)}</p></div>
+    <div class="card"><h3>Reflect</h3><ul class="p"><li>What surprised you?</li><li>What would you do differently next time?</li><li>Which part of the concept map did this connect to?</li></ul></div>`;
+  }else renderChat(p);
+}
+
+/* concept map */
+function renderMap(p){
+  const m=S.data.map,W=720,H=400,cx=W/2,cy=H/2,n=m.nodes.length,R=150;
+  let edges="",nodes="";
+  m.nodes.forEach((nd,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*R*1.55,y=cy+Math.sin(a)*R;
+    const lx=(cx+x)/2,ly=(cy+y)/2;
+    edges+=`<line class="edge" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/><text class="elab" x="${lx}" y="${ly-4}">${esc(nd.e)}</text>`;
+    const w=Math.max(96,nd.t.length*8+24);
+    nodes+=`<g class="node" tabindex="0" role="button" data-i="${i}" onclick="pick(${i})" onkeydown="if(event.key==='Enter')pick(${i})"><rect x="${x-w/2}" y="${y-19}" width="${w}" height="38" rx="19"/><text x="${x}" y="${y+5}">${esc(nd.t)}</text></g>`;
+  });
+  p.innerHTML=`<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Concept map of ${esc(m.center)}">${edges}${nodes}
+   <g class="core"><circle cx="${cx}" cy="${cy}" r="58"/><text x="${cx}" y="${cy+4}">${esc(m.center.length>14?m.center.split(" ")[0]:m.center)}</text></g></svg>
+   <div class="card" id="mapd" style="margin-top:14px"><h3>${esc(m.center)}</h3><p>Click any node to see how it connects to the idea.</p></div>`;
+}
+function pick(i){
+  const nd=S.data.map.nodes[i];
+  document.querySelectorAll(".node").forEach(g=>g.classList.toggle("sel",+g.dataset.i===i));
+  $("mapd").innerHTML=`<h3>${esc(nd.t)}</h3><p>${esc(nd.d)}</p><p class="note">${esc(S.data.map.center)} → <i>${esc(nd.e)}</i> → ${esc(nd.t)}</p>`;
+}
+
+/* adaptive quiz */
+const N_Q=5;
+function nextQ(q){
+  const unused=S.data.quiz.filter(x=>!q.used.has(x));
+  if(!unused.length)return null;
+  unused.sort((a,b)=>Math.abs(a.d-q.diff)-Math.abs(b.d-q.diff));
+  return unused[0];
+}
+function renderQuiz(p){
+  if(!S.quiz){S.quiz={diff:S.level,i:0,score:0,used:new Set(),missed:[],trace:[],cur:null,ans:null,done:false};S.quiz.cur=nextQ(S.quiz)}
+  const q=S.quiz;
+  if(q.done){return renderResult(p)}
+  const c=q.cur;
+  p.innerHTML=`<div class="dots"><span>Question ${q.i+1} of ${N_Q}</span><span style="margin-left:auto">Difficulty <span class="lvl">${[1,2,3].map(n=>`<b class="${n<=q.diff?'f':''}"></b>`).join("")}</span></span></div>
+  <div class="bar" style="margin-top:8px"><i style="width:${q.i/N_Q*100}%"></i></div>
+  <div class="card"><h3>${esc(c.q)}</h3>
+   ${c.o.map((o,i)=>`<button class="opt" onclick="answer(${i})">${esc(o)}</button>`).join("")}
+   <div id="fb"></div></div>`;
+}
+function answer(i){
+  const q=S.quiz,c=q.cur;if(q.ans!==null)return;q.ans=i;
+  const ok=i===c.a;q.used.add(c);
+  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===c.a)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  let html=`<p style="margin-top:14px"><b>${ok?"✅ Correct!":"❌ Not quite."}</b> ${esc(c.x)}</p>`;
+  if(ok){q.score++;q.diff=Math.min(3,q.diff+1);q.trace.push(c.d);html+=`<p class="note">Nice. Raising the difficulty.</p>`}
+  else{q.missed.push(c.tag);q.diff=Math.max(1,q.diff-1);q.trace.push(c.d);html+=`<div class="card simple" style="margin-top:10px"><h3>Let me simplify that</h3><p>${esc(S.data.explain[1])}</p><p style="margin-top:8px">${esc(S.data.reteach)}</p></div>`}
+  q.i++;
+  const last=q.i>=N_Q||!nextQ(q);
+  html+=`<div class="row"><button onclick="${last?'finishQuiz()':'advance()'}">${last?'See results':'Next question →'}</button></div>`;
+  $("fb").innerHTML=html;
+}
+function advance(){const q=S.quiz;q.cur=nextQ(q);q.ans=null;renderPane()}
+function finishQuiz(){
+  const q=S.quiz;q.done=true;
+  const total=q.i,pct=q.score/total;
+  q.newLevel=pct>=.8?Math.min(3,S.level+1):pct<.4?Math.max(1,S.level-1):S.level;
+  MEM.push({topic:S.data.name,icon:S.data.icon,score:q.score,total,level:S.level,newLevel:q.newLevel,missed:[...new Set(q.missed)],date:new Date().toISOString()});
+  save(MEM);renderPane();
+}
+function renderResult(p){
+  const q=S.quiz,L=n=>LEVELS[n-1][0];
+  const nextTopics=Object.values(KB).filter(k=>k.name!==S.data.name&&!MEM.some(m=>m.topic===k.name));
+  p.innerHTML=`<div class="card hook"><h3>${q.score} / ${q.i} correct</h3>
+   <p>${q.newLevel>S.level?`You're ready to level up to <b>${L(q.newLevel)}</b>.`:q.newLevel<S.level?`Let's revisit the basics. Suggested level: <b>${L(q.newLevel)}</b>.`:`You're comfortable at <b>${L(S.level)}</b>.`}</p>
+   ${q.missed.length?`<p class="note">Areas to revise: ${[...new Set(q.missed)].map(esc).join(", ")}</p>`:'<p class="note">No gaps found. Great work!</p>'}</div>
+   <div class="card"><h3>Recommended next</h3>
+    <div class="chips">${q.newLevel!==S.level?`<button class="chip" onclick="S.level=${q.newLevel};S.quiz=null;S.tab='learn';renderTabs();renderPane()">Re-read at ${L(q.newLevel)} level</button>`:''}
+    <button class="chip" onclick="S.quiz=null;renderPane()">Retake quiz</button>
+    <button class="chip" onclick="S.tab='challenge';renderTabs();renderPane()">Try the challenge</button>
+    ${nextTopics.slice(0,2).map(k=>`<button class="chip" onclick="$('topic').value='${k.name}';start()">${k.icon} ${k.name}</button>`).join("")}</div></div>`;
+}
+
+/* tutor */
+function renderChat(p){
+  p.innerHTML=`<div class="card"><div class="chat" id="chat">${S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join("")}</div>
+   <form class="row" onsubmit="ask(event)"><input type="text" id="q" placeholder="Ask a follow-up question…" autocomplete="off"><button>Send</button></form>
+   <div class="note">Demo tutor matches keywords from a small library. In the full build, this calls an LLM with the lesson as context.</div></div>`;
+  const c=$("chat");c.scrollTop=c.scrollHeight;
+}
+function ask(e){
+  e.preventDefault();const v=$("q").value.trim();if(!v)return;
+  const low=v.toLowerCase();
+  S.chat.push({r:"u",t:v});
+  let hit=S.data.qa.find(x=>x.k.some(k=>low.includes(k)));
+  let a;
+  if(hit)a=hit.a;
+  else if(/simpl|easier|eli5|don't understand|confus/.test(low))a=S.data.explain[1]+" "+S.data.reteach;
+  else if(/example/.test(low))a=S.data.reteach;
+  else if(/deeper|advanced|more detail/.test(low))a=S.data.explain[3];
+  else a=`Good question. In the full version, an AI model would answer using this lesson as context. For now, try asking for a simpler explanation, an example, or more detail, or open the concept map.`;
+  S.chat.push({r:"a",t:a});renderPane();$("q")&&$("q").focus();
+}
+
+/* ============ DASHBOARD ============ */
+function renderDash(){
+  const h=MEM,L=n=>LEVELS[n-1][0];
+  if(!h.length){$("dash").innerHTML=`<div class="card"><p>No journeys completed yet. Finish a quiz to see your progress here.</p><div class="row"><button onclick="go('home')">Start learning</button></div></div>`;return}
+  const topics=new Set(h.map(x=>x.topic)).size;
+  const tot=h.reduce((a,x)=>a+x.total,0),sc=h.reduce((a,x)=>a+x.score,0);
+  const weak={};h.forEach(x=>x.missed.forEach(t=>weak[t]=(weak[t]||0)+1));
+  const weakL=Object.entries(weak).sort((a,b)=>b[1]-a[1]);
+  $("dash").innerHTML=`<div class="stats">
+    <div class="stat"><b>${topics}</b><span>Topics completed</span></div>
+    <div class="stat"><b>${h.length}</b><span>Quizzes taken</span></div>
+    <div class="stat"><b>${Math.round(sc/tot*100)}%</b><span>Average score</span></div></div>
+   <div class="card"><h3>Areas to revise</h3>${weakL.length?`<div class="chips">${weakL.map(([t,n])=>`<span class="chip">${esc(t)} ×${n}</span>`).join("")}</div>`:'<p>Nothing flagged. Keep going!</p>'}</div>
+   <div class="card"><h3>History</h3>${h.slice().reverse().map(x=>`<div class="hist"><span>${x.icon} <b>${esc(x.topic)}</b> · ${L(x.level)}</span><span>${x.score}/${x.total} ${x.newLevel>x.level?'⬆':x.newLevel<x.level?'⬇':'➡'} ${L(x.newLevel)}</span></div>`).join("")}</div>`;
+}
+function resetData(){if(confirm("Clear all saved progress?")){MEM=[];save(MEM);renderDash()}}
+
+/* ============ NAV ============ */
+function go(v){
+  ["home","j","dash"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+  $("n-home").classList.toggle("on",v!=="dash");$("n-dash").classList.toggle("on",v==="dash");
+  if(v==="dash")renderDash();
+  window.scrollTo(0,0);
+}
+$("n-dash").onclick=()=>go("dash");
+function toggleTheme(){const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light"}
+initHome();
+</script>
+<script>
+/* ===== EXTRA KNOWLEDGE (terms, myths, teach-back keys, Tamil) + 3 NEW TOPICS ===== */
+Object.assign(KB.photosynthesis,{
+ gloss:[["Chlorophyll","Green pigment in chloroplasts that absorbs light energy."],["Chloroplast","Plant cell organelle where photosynthesis takes place."],["Stomata","Tiny leaf pores that let CO₂ in and O₂ out."],["ATP","Energy-carrying molecule made in the light reactions."],["RuBisCO","Enzyme that fixes CO₂ in the Calvin cycle."]],
+ myths:[["Plants get their food from the soil.","Plants build food from CO₂ and water using light. Most of a plant's dry mass comes from carbon taken from the air."],["Plants only photosynthesise and never respire.","Plants respire all day and night. In daylight, photosynthesis usually outpaces respiration."],["The oxygen released comes from carbon dioxide.","The O₂ comes from splitting water molecules."]],
+ keys:[["sunlight|light","Sunlight / light energy"],["water|h2o","Water"],["carbon dioxide|co2|co₂","Carbon dioxide"],["glucose|sugar|food","Sugar (glucose) as the product"],["oxygen|o2","Oxygen released"],["chloroplast|chlorophyll","Chloroplast / chlorophyll"]],
+ ta:"தாவரங்கள் சூரிய ஒளி, நீர் மற்றும் கார்பன் டை ஆக்சைடைப் பயன்படுத்தி தங்களுக்குத் தேவையான உணவை (குளுக்கோஸ்) தயாரிக்கின்றன. இந்த செயல்முறை ஒளிச்சேர்க்கை எனப்படும். இது இலைகளில் உள்ள பசுங்கணிகங்களில் நடக்கிறது; பச்சையம் ஒளியை உறிஞ்சுகிறது. இதன் உபபொருளாக ஆக்சிஜன் வெளியாகிறது — அதைத்தான் நாம் சுவாசிக்கிறோம்."});
+Object.assign(KB["neural networks"],{
+ gloss:[["Neuron","A simple unit that takes inputs, weighs them and produces an output."],["Weight","A learned number that sets how strongly one neuron influences another."],["Bias","An extra learned number that shifts a neuron's output."],["Loss","A score of how wrong the network's predictions are."],["Gradient descent","Method that adjusts weights step by step to reduce the loss."]],
+ myths:[["Neural networks think like the human brain.","They are only loosely inspired by the brain. In practice they are maths functions with learned numbers."],["More layers always means a better model.","Bigger models can overfit or waste resources. Data quality and fit to the task matter more."],["AI 'understands' the way people do.","Networks find statistical patterns and can be confidently wrong."]],
+ keys:[["layer|layers","Layers"],["weight|weights","Weights"],["activation","Activation function"],["data|example|examples|training","Learns from data / examples"],["error|loss","Error / loss"],["backprop|backpropagation|gradient","Backpropagation / gradient descent"]],
+ ta:"நரம்பியல் வலையமைப்பு (Neural Network) என்பது மனித மூளையைச் சற்றே பின்பற்றி உருவாக்கப்பட்ட கணினி முறை. இது ஏராளமான எடுத்துக்காட்டுகளைப் பார்த்து வடிவங்களைக் கற்றுக்கொள்கிறது. ஒவ்வொரு இணைப்புக்கும் 'எடை' (weight) உண்டு; தவறு ஏற்படும்போது அந்த எடைகள் சிறிது சிறிதாக மாற்றப்பட்டு வலையமைப்பு மேம்படுகிறது."});
+Object.assign(KB["compound interest"],{
+ gloss:[["Principal","The original amount you invest or borrow."],["Interest rate","The percentage added to the balance each period."],["Compounding","Adding earned interest to the balance so it also earns interest."],["Simple interest","Interest calculated only on the original principal."],["Rule of 72","Quick estimate: years to double ≈ 72 ÷ the annual rate (%)."]],
+ myths:[["Compound interest only helps rich people.","Small regular savings started early gain a lot, because time does most of the work."],["Starting late is fine if you invest more later.","Time often beats amount. Early money has the longest to compound."],["Compounding only benefits savers.","It also makes debts grow. Unpaid credit-card balances compound too."]],
+ keys:[["principal|original amount|initial","Principal (starting amount)"],["interest on interest|interest on the interest|previous interest|earned interest|interest earned","Interest on interest"],["rate|percent|%","Interest rate"],["time|years|long","Time"],["frequency|monthly|annually|often|yearly","Compounding frequency"],["simple","Contrast with simple interest"]],
+ ta:"கூட்டு வட்டி என்பது முதலீட்டுத் தொகைக்கு மட்டுமின்றி, ஏற்கனவே சேர்ந்த வட்டிக்கும் சேர்த்து வட்டி கிடைப்பது. அதனால் காலம் செல்லச் செல்ல பணம் வேகமாக வளரும் — பனிப்பந்து உருளுவது போல. சீக்கிரம் சேமிக்கத் தொடங்குவது மிகவும் முக்கியம். கடனிலும் இதே விதி பொருந்தும்."});
+Object.assign(KB["climate change"],{
+ gloss:[["Greenhouse gas","A gas such as CO₂ or methane that traps heat in the atmosphere."],["Fossil fuels","Coal, oil and gas; burning them releases CO₂."],["Albedo","The fraction of sunlight a surface reflects."],["Mitigation","Actions that reduce or prevent greenhouse-gas emissions."],["Adaptation","Adjusting to the effects of climate change."]],
+ myths:[["Weather and climate are the same thing.","Weather is short-term. Climate is the average over 30+ years."],["One cold day disproves global warming.","A single day is weather. The long-term trend is what shows warming."],["The ozone hole causes global warming.","They are different problems. Ozone loss came mainly from CFCs."]],
+ keys:[["greenhouse|trap","Greenhouse gases trap heat"],["co2|carbon dioxide","Carbon dioxide"],["fossil|coal|oil|burn","Fossil fuels"],["temperature|warming|warmer","Rising temperature"],["ice|sea level","Ice melt / sea level"],["emission|reduce|renewable|adapt","Solutions"]],
+ ta:"பூமியைச் சுற்றியுள்ள கார்பன் டை ஆக்சைடு, மீத்தேன் போன்ற பசுமை இல்ல வாயுக்கள் சூரியனின் வெப்பத்தைப் பிடித்து வைத்துக்கொள்கின்றன. நிலக்கரி, பெட்ரோல், டீசல் போன்ற எரிபொருட்களை எரிப்பதால் இந்த வாயுக்கள் அதிகரித்து பூமி வெப்பமடைகிறது. இதனால் பனி உருகுதல், கடல் மட்டம் உயர்தல் போன்றவை ஏற்படுகின்றன. உமிழ்வைக் குறைப்பதும் மாற்றங்களுக்குத் தயாராவதும் தீர்வுகள்."});
+
+KB["laws of motion"]={name:"Laws of Motion",icon:"🚀",
+ explain:{1:"Newton's three laws explain how things move. First, things keep doing what they are doing (staying still or moving straight) unless a push or pull changes it. Second, a bigger push gives a bigger change in motion, and heavier things are harder to move. Third, when you push on something, it pushes back on you equally.",
+  2:"First law (inertia): an object stays at rest or moves at constant velocity unless a net force acts on it. Second law: F = ma, so acceleration equals net force divided by mass. Third law: forces come in pairs. If A pushes on B, B pushes on A with equal force in the opposite direction, and the two forces act on different objects.",
+  3:"Newton's laws hold in inertial frames. The second law is more generally F = dp/dt, which also handles changing mass such as a rocket burning fuel. The net force, not any single force, sets the acceleration. Action–reaction pairs act on different bodies, so they never cancel each other. Free-body diagrams help resolve forces into components along chosen axes."},
+ hook:{visual:"Picture a hockey puck on smooth ice: it keeps gliding in a straight line until friction or a stick acts on it.",story:"You're in a bus that brakes suddenly and your body lurches forward. The bus stopped but you kept moving. That's inertia telling a story.",practical:"Why do seat belts exist? In a crash the car stops but you keep moving, so the belt supplies the force that stops you."},
+ reteach:"Think of pushing an empty shopping cart and a full one. The same push speeds up the empty one more (law 2). When you jump off a skateboard, it rolls backward (law 3).",
+ map:{center:"Newton's laws",nodes:[{t:"Inertia",e:"first law",d:"Objects resist changes to their motion. No net force means no change in velocity."},{t:"Force",e:"causes change in",d:"A push or pull measured in newtons (N)."},{t:"Mass",e:"resists change",d:"More mass means more inertia, so the same force gives less acceleration."},{t:"Acceleration",e:"second law: a = F/m",d:"Rate of change of velocity, in the direction of the net force."},{t:"Action–reaction",e:"third law",d:"Forces come in equal and opposite pairs acting on different objects."},{t:"Friction",e:"opposes motion",d:"A contact force that slows sliding. It is why rolling balls stop on Earth."}]},
+ quiz:[
+  {d:1,tag:"First law",q:"Which law says objects keep their state of motion unless a force acts on them?",o:["Third law","Law of gravity","First law (inertia)","Second law"],a:2,x:"The first law is also called the law of inertia."},
+  {d:1,tag:"Third law",q:"When you push a wall, what does the wall do to you?",o:["Pushes back equally","Nothing","Pulls you in","Pushes back more"],a:0,x:"Forces come in equal and opposite pairs."},
+  {d:2,tag:"Second law",q:"A 2 kg object has a net force of 10 N. What is its acceleration?",o:["20 m/s²","12 m/s²","0.2 m/s²","5 m/s²"],a:3,x:"a = F/m = 10 ÷ 2 = 5 m/s²."},
+  {d:2,tag:"Second law",q:"Which equation expresses Newton's second law?",o:["E = mc²","F = ma","V = IR","p = mv"],a:1,x:"Net force equals mass times acceleration."},
+  {d:3,tag:"Third law",q:"Why don't action–reaction forces cancel each other?",o:["They differ in size","They happen at different times","They are both zero","They act on different objects"],a:3,x:"Cancelling only happens to forces acting on the same object."},
+  {d:3,tag:"First law",q:"An object moves at constant velocity. What can you say about the net force on it?",o:["It is zero","It is positive","It equals the weight","It is negative"],a:0,x:"Constant velocity means zero acceleration, so zero net force."}],
+ challenge:"Coin-and-card trick: balance a card on a glass with a coin on top, then flick the card sideways quickly. The coin drops into the glass. Explain it with inertia. Then pull a light and a heavy toy car with the same rubber-band stretch and compare their acceleration.",
+ qa:[{k:["inertia"],a:"Inertia is an object's resistance to changes in its motion. More mass means more inertia."},{k:["rocket","space"],a:"A rocket pushes exhaust gas backward (action) and the gas pushes the rocket forward (reaction). It works even in empty space."},{k:["weight"],a:"Mass is the amount of matter (kg). Weight is the gravitational force on it (N), W = mg."},{k:["friction"],a:"Friction is a contact force that opposes sliding. It is why a rolling ball eventually stops, not because 'motion needs a force'."}],
+ gloss:[["Inertia","Tendency of an object to resist changes in its motion."],["Force","A push or pull, measured in newtons (N)."],["Net force","The total of all forces acting on an object."],["Acceleration","Rate of change of velocity."],["Momentum","Mass × velocity; the quantity of motion."]],
+ myths:[["Moving objects need a constant force to keep moving.","No force is needed to keep constant velocity. Forces change motion, and friction is what slows things."],["Heavier objects fall faster (ignoring air).","With no air resistance, all objects fall at the same rate."],["Action and reaction forces cancel out.","They act on different objects, so they don't cancel."]],
+ keys:[["inertia|at rest|keeps moving","Inertia / first law"],["force","Force"],["mass","Mass"],["acceleration|f=ma|f = ma","Acceleration / F = ma"],["reaction|equal and opposite|opposite","Action–reaction"],["net","Net force"]],
+ ta:"நியூட்டனின் இயக்க விதிகள் மூன்று. முதல் விதி: ஒரு பொருளின் மீது புறவிசை செயல்படாவிட்டால் அது தன் நிலையிலேயே இருக்கும் — இது நிலைமம். இரண்டாம் விதி: F = ma; விசை அதிகமாக இருந்தால் முடுக்கம் அதிகம், நிறை அதிகமாக இருந்தால் முடுக்கம் குறையும். மூன்றாம் விதி: ஒவ்வொரு விசைக்கும் சமமான எதிர் விசை உண்டு."};
+
+KB.blockchain={name:"Blockchain",icon:"⛓️",
+ explain:{1:"A blockchain is a shared digital notebook that many computers keep copies of. New records are added in groups called blocks, and each block is locked to the one before it, so past records are very hard to change in secret.",
+  2:"Transactions are grouped into blocks. Each block stores a hash (a unique digital fingerprint) of the previous block, forming a chain. Many nodes hold copies and must agree through a consensus mechanism such as proof of work or proof of stake, so no single party controls the record and tampering is easy to detect.",
+  3:"A block header typically holds the previous block hash, a Merkle root of the transactions, a timestamp and (in proof of work) a nonce. Altering a past transaction changes its hash and every later hash, so an attacker would have to redo the work faster than the honest network. Consensus protocols trade off security, decentralisation and scalability. Smart contracts run code on-chain; limits include energy use, throughput and the oracle problem."},
+ hook:{visual:"Picture train carriages, each carrying a fingerprint of the carriage in front. Change one and every coupling after it breaks.",story:"A village keeps a public ledger in the square. Everyone has a copy and new entries need approval. If someone scribbles over an old entry, every other copy exposes it.",practical:"Blockchains are used for tracking supply chains, verifying certificates and digital payments, wherever many people need records they can trust without one owner."},
+ reteach:"Think of a shared document that thousands of people hold copies of, where any change must be approved by the majority and old edits can't be erased. Another example: sealed envelopes, each containing a photo of the previous envelope's seal.",
+ map:{center:"Blockchain",nodes:[{t:"Transactions",e:"recorded as",d:"Entries such as 'A pays B', waiting to be added to the ledger."},{t:"Block",e:"grouped in",d:"A batch of transactions plus the hash of the previous block."},{t:"Hash",e:"secured by",d:"A unique fingerprint of data. Any change in the data changes the hash completely."},{t:"Nodes",e:"copied by",d:"Computers that store the ledger and verify new blocks."},{t:"Consensus",e:"agreed through",d:"Rules (proof of work, proof of stake) for nodes to agree on valid blocks."},{t:"Smart contracts",e:"enable",d:"Code stored on the chain that runs automatically when conditions are met."}]},
+ quiz:[
+  {d:1,tag:"Blocks",q:"What is a 'block' in a blockchain?",o:["A password","A website","A group of recorded transactions","A type of computer"],a:2,x:"Blocks bundle transactions before they are added to the chain."},
+  {d:1,tag:"Tamper resistance",q:"Why is a blockchain hard to tamper with?",o:["It is kept offline","Blocks are linked and many copies exist","Only one person owns it","It deletes old data"],a:1,x:"Linked hashes plus many independent copies expose changes."},
+  {d:2,tag:"Hashes",q:"What is a hash?",o:["A type of coin","A network cable","A password reset","A unique digital fingerprint of data"],a:3,x:"Even a tiny change in data gives a totally different hash."},
+  {d:2,tag:"Nodes",q:"What do nodes do?",o:["Store copies and verify the ledger","Print money","Delete old blocks","Only mine coins"],a:0,x:"Nodes keep the network honest by checking and storing the chain."},
+  {d:3,tag:"Hashes",q:"If someone alters an old block, what happens to the later blocks' hashes?",o:["Nothing","They improve","They merge","They no longer match"],a:3,x:"Each block contains the previous hash, so the change breaks every link after it."},
+  {d:3,tag:"Consensus",q:"Proof of work and proof of stake are examples of...",o:["Encryption keys","Consensus mechanisms","Wallets","Databases"],a:1,x:"They are different ways for nodes to agree on valid blocks."}],
+ challenge:"Build-a-chain on paper: write 5 'blocks', each with a transaction and a made-up fingerprint (for example, the sum of the letters). Put the previous block's fingerprint into each new block. Then secretly change block 2 and show how every later fingerprint breaks.",
+ qa:[{k:["bitcoin"],a:"Bitcoin is the first and best-known cryptocurrency and one application of blockchain. Blockchain itself is not limited to money."},{k:["safe","secure","hack"],a:"Changing old data is extremely hard, but blockchains aren't magic. Wallets, exchanges and smart-contract bugs can still be attacked."},{k:["energy","power"],a:"Proof of work uses lots of energy. Proof of stake uses far less."},{k:["smart contract"],a:"A smart contract is code stored on a blockchain that runs automatically when its conditions are met."}],
+ gloss:[["Block","A batch of transactions stored together in the chain."],["Hash","A unique digital fingerprint of data."],["Node","A computer that stores and verifies a copy of the blockchain."],["Consensus","The way nodes agree on which records are valid."],["Smart contract","Code on a blockchain that runs automatically when conditions are met."]],
+ myths:[["Blockchain and Bitcoin are the same thing.","Bitcoin is one application built on blockchain technology."],["Blockchain data is completely anonymous.","Many blockchains are pseudonymous and transactions are often publicly traceable."],["Blockchains can never be hacked.","The chain is very hard to alter, but apps, wallets and contract code can have vulnerabilities."]],
+ keys:[["block","Blocks"],["hash|fingerprint","Hash"],["chain|linked|link","Chain linking"],["node|copies|decentral|distributed","Distributed nodes / copies"],["consensus|agree|validate","Consensus"],["tamper|immutable|change|altered","Tamper resistance"]],
+ ta:"பிளாக்செயின் என்பது பல கணினிகள் ஒரே நேரத்தில் வைத்திருக்கும் பகிரப்பட்ட டிஜிட்டல் பதிவேடு. பதிவுகள் 'பிளாக்குகளாக' சேர்க்கப்பட்டு, ஒவ்வொரு பிளாக்கும் முந்தைய பிளாக்கின் 'ஹேஷ்' (டிஜிட்டல் கைரேகை) மூலம் இணைக்கப்படுகிறது. அதனால் பழைய பதிவை யாரும் ரகசியமாக மாற்ற முடியாது; மாற்றினால் உடனே தெரிந்துவிடும்."};
+
+KB["dna & genes"]={name:"DNA & Genes",icon:"🧬",
+ explain:{1:"DNA is the instruction book inside almost every living cell. It is written in a four-letter code (A, T, C and G). A gene is one section of that book that tells the cell how to make a particular protein, which helps decide traits like eye colour.",
+  2:"DNA is a double helix made of nucleotides containing the bases A, T, C and G. A pairs with T and C pairs with G. Genes are stretches of DNA that code for proteins. Cells copy DNA before dividing, and genes are expressed by transcription (DNA → mRNA) and translation (mRNA → protein). Chromosomes package DNA; humans have 23 pairs.",
+  3:"Gene expression is regulated at many levels: promoters, enhancers, epigenetic marks such as methylation, and RNA processing including splicing. Mutations (substitutions, insertions, deletions) can change protein function, be neutral, or be harmful. Genotype and environment together shape phenotype. Tools such as PCR, sequencing and CRISPR-Cas9 let us read and edit DNA, which raises ethical questions."},
+ hook:{visual:"Imagine a twisted ladder whose rungs are letter pairs: A with T, and C with G.",story:"A giant library holds the recipe books for building you. Each gene is one recipe, and your cells read only the recipes they need.",practical:"DNA tests, crime-scene forensics and personalised medicine all work by reading these four letters."},
+ reteach:"Think of DNA as a cookbook, genes as single recipes and proteins as the dishes. Another example: a zip file holding all the instructions to build a living thing.",
+ map:{center:"DNA",nodes:[{t:"Nucleotides",e:"built from",d:"Each has a sugar, a phosphate and one base (A, T, C or G)."},{t:"Base pairs",e:"A–T and C–G",d:"Bases pair up across the two strands, forming the rungs of the ladder."},{t:"Gene",e:"has sections called",d:"A stretch of DNA that carries the instructions for a protein."},{t:"Chromosome",e:"is packaged into",d:"A tightly coiled DNA molecule. Humans have 23 pairs."},{t:"Protein",e:"is made from",d:"Built from gene instructions via mRNA; proteins do most of the cell's work."},{t:"Mutation",e:"changes",d:"A change in the DNA sequence that may be harmless, harmful or occasionally useful."}]},
+ quiz:[
+  {d:1,tag:"Basics",q:"What are the four bases in DNA?",o:["A, B, C, D","X, Y, Z, W","A, T, C, G","1, 2, 3, 4"],a:2,x:"Adenine, thymine, cytosine and guanine."},
+  {d:1,tag:"Genes",q:"What is a gene?",o:["A type of cell","A section of DNA that codes for a protein","A kind of vitamin","A muscle"],a:1,x:"Genes carry the instructions for making proteins."},
+  {d:2,tag:"Base pairing",q:"Which base pairs with adenine (A) in DNA?",o:["Cytosine","Guanine","Uracil","Thymine"],a:3,x:"A pairs with T, and C pairs with G."},
+  {d:2,tag:"Gene expression",q:"What is the correct order of gene expression?",o:["DNA → protein → mRNA","Protein → mRNA → DNA","mRNA → DNA → protein","DNA → mRNA → protein"],a:3,x:"Transcription makes mRNA, then translation makes the protein."},
+  {d:3,tag:"Mutations",q:"A mutation that swaps one base for another is called a...",o:["Deletion","Insertion","Translocation","Substitution"],a:3,x:"A substitution replaces a single base with another."},
+  {d:3,tag:"Technology",q:"Which technology lets scientists edit specific DNA sequences?",o:["X-ray","CRISPR-Cas9","MRI","Light microscope"],a:1,x:"CRISPR-Cas9 can cut DNA at a chosen location."}],
+ challenge:"Strawberry DNA extraction (with an adult's help): mash a strawberry in a zip bag with water, salt and dish soap, filter through a coffee filter, then slowly pour cold rubbing alcohol on top and watch the stringy white DNA appear. Write down what each ingredient does.",
+ qa:[{k:["crispr"],a:"CRISPR-Cas9 is a gene-editing tool that cuts DNA at a chosen spot so scientists can remove, change or add genes."},{k:["mutation"],a:"A mutation is a change in the DNA sequence. Many are harmless, some are harmful and a few can be beneficial."},{k:["mrna","rna"],a:"mRNA is a temporary working copy of a gene. It carries instructions from DNA to the ribosome, where the protein is made."},{k:["twin"],a:"Identical twins share nearly the same DNA, but small differences and their environments can make them differ."}],
+ gloss:[["Nucleotide","The building block of DNA: a sugar, a phosphate and a base."],["Base pair","Two bases joined across the DNA strands (A–T or C–G)."],["Gene","A section of DNA that carries instructions for a protein."],["Chromosome","A long, coiled DNA molecule. Humans have 23 pairs."],["Mutation","A change in the DNA sequence."]],
+ myths:[["Genes alone decide everything about you.","Traits come from genes and environment working together."],["There is a single gene for every complex behaviour.","Most traits involve many genes plus environment."],["Humans and chimpanzees are completely different genetically.","We share roughly 98–99% of our DNA sequence. Small differences matter a lot."]],
+ keys:[["double helix|helix|ladder","Double helix"],["base|adenine|thymine|guanine|cytosine","Bases A, T, C, G"],["gene","Genes"],["protein","Protein"],["chromosome","Chromosomes"],["mutation","Mutations"]],
+ ta:"டி.என்.ஏ (DNA) என்பது உயிரணுக்களுக்குள் இருக்கும் வழிமுறைப் புத்தகம். இது A, T, C, G என்ற நான்கு எழுத்துக்களால் எழுதப்பட்டுள்ளது. ஒரு மரபணு (gene) என்பது புரதம் (protein) உருவாக்கும் ஒரு குறிப்பிட்ட பகுதி; அது கண் நிறம் போன்ற பண்புகளைத் தீர்மானிக்க உதவுகிறது. DNA குரோமோசோம்களாகத் தொகுக்கப்பட்டுள்ளது; மனிதர்களுக்கு 23 ஜோடிகள் உள்ளன."};
+SUGG.push("Blockchain","DNA & genes","Laws of motion");
+
+/* ===== PROFILE, XP, STREAK, BADGES ===== */
+const DAY=864e5,ORIGTITLE=document.title;
+const defaults=()=>({xp:0,streak:0,last:"",today:{d:"",xp:0},cards:{},badges:[],notes:{},teach:{},chal:{},offset:0,focusMin:0,focusToday:{d:"",m:0},sessions:0,myths:0,seen:{},calib:{sureWrong:0,sureRight:0,guessRight:0,guessWrong:0},topicsDone:[]});
+let PF=defaults();
+function savePF(){if(!USER)return;try{localStorage.setItem(K.pf(),JSON.stringify(PF))}catch(e){}}
+const dstr=t=>new Date(t).toLocaleDateString("en-CA"),todayStr=()=>dstr(Date.now()),nowT=()=>Date.now()+PF.offset*DAY;
+const BADGES={first_echo:["🔔","First Loop","Finish an Loop Review session"],goal:["🎯","Daily Goal","Earn 50 XP in one day"],ace:["🏆","Quiz Ace","Score a perfect quiz"],teacher:["🎓","Master Teacher","Score 80%+ in Teach-back"],focus:["⏱️","Deep Focus","Finish a focus session"],myth:["🔨","Myth Buster","Reveal 3 myths"],tamil:["🌏","Multilingual","Open a Tamil summary"],explorer:["🧭","Explorer","Finish quizzes in 3 topics"],noter:["📝","Note Taker","Save a study note"],streak3:["🔥","On a Roll","Reach a 3-day streak"]};
+const RANKS=[[0,"Curious Seed"],[60,"Explorer"],[160,"Thinker"],[320,"Scholar"],[550,"Sage"],[900,"Mastermind"]];
+function rank(){let i=0;RANKS.forEach((r,k)=>{if(PF.xp>=r[0])i=k});const nx=RANKS[i+1];return{i,name:RANKS[i][1],lo:RANKS[i][0],hi:nx?nx[0]:null}}
+function streakNow(){return(PF.last===todayStr()||PF.last===dstr(Date.now()-DAY))?PF.streak:0}
+function todayXP(){return PF.today.d===todayStr()?PF.today.xp:0}
+function touchDay(){const t=todayStr();if(PF.last!==t){PF.streak=(PF.last===dstr(Date.now()-DAY))?PF.streak+1:1;PF.last=t}if(PF.today.d!==t)PF.today={d:t,xp:0};if(PF.streak>=3)badge("streak3",1)}
+function award(n,why){const before=rank().i;touchDay();const had=PF.today.xp>=50;PF.xp+=n;PF.today.xp+=n;toast(`+${n} XP · ${why}`);const r=rank();if(r.i>before){toast(`🎉 Level up! You're now a ${r.name}`,1);confetti()}if(!had&&PF.today.xp>=50)badge("goal");savePF();hud()}
+function badge(k,quiet){if(PF.badges.includes(k))return;PF.badges.push(k);savePF();if(!quiet){toast(`🏅 Badge unlocked: ${BADGES[k][1]}`,1);confetti()}}
+function toast(m,big){const d=document.createElement("div");d.className="tst"+(big?" big":"");d.textContent=m;$("tst").appendChild(d);setTimeout(()=>d.remove(),3200)}
+function confetti(){const c=["#ffb454","#ff7a59","#7c83ff","#5fd6a0"];for(let i=0;i<36;i++){const e=document.createElement("i");e.className="cf";e.style.cssText=`left:${Math.random()*100}vw;background:${c[i%4]};animation-delay:${Math.random()*.4}s;--dx:${(Math.random()-.5)*160}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),2700)}}
+function ring(p,s,txt,fs){const r=s/2-7,c=2*Math.PI*r;return`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--echo)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*Math.min(1,p/100)} ${c}" transform="rotate(-90 ${s/2} ${s/2})"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="var(--ink)" font-size="${fs||s/4}" font-weight="700" font-family="Manrope,sans-serif">${txt}</text></svg>`}
+function mastery(name){const q=MEM.filter(m=>m.topic===name).slice(-1)[0],p=[];if(q)p.push(Math.round(q.score/q.total*100));if(PF.teach[name]!=null)p.push(PF.teach[name]);return p.length?Math.round(p.reduce((a,b)=>a+b,0)/p.length):null}
+function hud(){const r=rank(),pct=r.hi?Math.round((PF.xp-r.lo)/(r.hi-r.lo)*100):100,due=dueCards().length;
+ $("hud").innerHTML=`<span class="pill" title="Day streak">🔥 ${streakNow()}</span><span class="pill" title="Your rank">⭐ ${PF.xp} XP <small>${r.name}</small><span class="xpbar"><i style="width:${pct}%"></i></span></span>`;
+ $("n-echo").innerHTML=`Loop Review${due?`<span class="cnt">${due}</span>`:""}`}
+
+/* ===== TOPIC LOOKUP & GENERIC TEMPLATE ===== */
+const ALIAS={"machine learning":"neural networks","deep learning":"neural networks","global warming":"climate change","greenhouse":"climate change","genetics":"dna & genes","gene":"dna & genes","bitcoin":"blockchain","crypto":"blockchain","newton":"laws of motion","motion":"laws of motion","inertia":"laws of motion"};
+findKB=function(t){const k=t.trim().toLowerCase();if(k.length<3)return null;if(KB[k])return KB[k];const al=Object.keys(ALIAS).find(a=>k.includes(a));if(al)return KB[ALIAS[al]];
+ return Object.values(KB).find(v=>{const n=v.name.toLowerCase(),f=n.split(/[ &]/)[0];return n.includes(k)||k.includes(n)||(f.length>=3&&k.includes(f))})||null};
+const _tf=templateFor;templateFor=function(t){const d=_tf(t);d.gloss=[];d.myths=[];d.ta=null;d.keys=[["\\bis\\b|\\bare\\b|means","Defines the idea"],["because|so that|therefore|since","Explains why / how"],["example|for instance|such as|imagine","Gives an example"],["important|matters|useful|used|impact","Says why it matters"]];return d};
+
+/* ===== ECHO REVIEW (spaced repetition) ===== */
+const INT=[0,1,3,7,14,30,60];let E={on:false,q:[],done:0,total:0,flip:false,msg:""};
+const dueCards=()=>Object.values(PF.cards).filter(c=>c.due<=nowT());
+function addCard(t,ic,id,f,b){if(PF.cards[id])return false;PF.cards[id]={id,topic:t,icon:ic,front:f,back:b,box:0,due:nowT(),reps:0,lapses:0};return true}
+function nextBox(c,r){return r==="hard"?Math.max(1,c.box):r==="good"?Math.min(6,c.box+1):Math.min(6,c.box+2)}
+const ivl=b=>INT[b]===0?"now":INT[b]+"d";
+function curveSVG(){const W=640,H=250,pl=46,pb=36,pt=14,pr=14,X=d=>pl+d/30*(W-pl-pr),Y=r=>pt+(1-r)*(H-pt-pb);
+ let p1="";for(let d=0;d<=30;d+=.5)p1+=(d?"L":"M")+X(d).toFixed(1)+","+Y(Math.exp(-d/4)).toFixed(1);
+ const rev=[1,3,7,14];let S0=4,t0=0,p2="M"+X(0)+","+Y(1),dots="";
+ for(let d=.25;d<=30;d+=.25){const ri=rev.find(r=>Math.abs(r-d)<.01);if(ri!==undefined){const before=Math.exp(-(d-t0)/S0);p2+=`L${X(d).toFixed(1)},${Y(before).toFixed(1)}L${X(d).toFixed(1)},${Y(1)}`;dots+=`<circle cx="${X(d)}" cy="${Y(1)}" r="5" fill="var(--echo)"/>`;t0=d;S0*=2.2}else p2+=`L${X(d).toFixed(1)},${Y(Math.exp(-(d-t0)/S0)).toFixed(1)}`}
+ let ax="";[0,.5,1].forEach(v=>ax+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="var(--mute)" font-size="11">${v*100}%</text>`);
+ [0,7,14,21,30].forEach(d=>ax+=`<text x="${X(d)}" y="${H-14}" text-anchor="middle" fill="var(--mute)" font-size="11">${d}d</text>`);
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Forgetting curve: memory fades quickly without review but stays high with spaced reviews">${ax}<path d="${p1}" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 5"/><path d="${p2}" fill="none" stroke="var(--ok)" stroke-width="3"/>${dots}<text x="${X(9)}" y="${Y(.1)-6}" fill="var(--bad)" font-size="12" font-weight="700">No review</text><text x="${X(17)}" y="${Y(.72)}" fill="var(--ok)" font-size="12" font-weight="700">With Loop Review</text></svg>`}
+function renderEcho(){const el=$("echo"),all=Object.values(PF.cards),due=dueCards();
+ if(E.on){if(!E.q.length){finishEcho();return}const c=PF.cards[E.q[0]];
+  el.innerHTML=`<div class="dots"><span>${E.done} of ${E.total} done · ${E.q.length} left</span></div><div class="bar" style="margin-top:8px"><i style="width:${E.done/E.total*100}%"></i></div>
+  <div class="card flash"><span class="badge">${c.icon} ${esc(c.topic)}</span><h3 style="margin-top:10px">${esc(c.front)}</h3>
+  ${E.flip?`<div class="ans"><p>${esc(c.back)}</p></div><p class="note">How well did you remember?</p><div class="rate">${[["forgot","😵 Forgot","now"],["hard","😅 Hard",ivl(nextBox(c,"hard"))],["good","🙂 Good",ivl(nextBox(c,"good"))],["easy","😎 Easy",ivl(nextBox(c,"easy"))]].map(([k,l,n])=>`<button onclick="rate('${k}')">${l}<small>${k==="forgot"?"see again today":"next: "+n}</small></button>`).join("")}</div>`:`<div class="row"><button onclick="E.flip=true;renderEcho()">Show answer</button></div>`}</div>`;return}
+ const mastered=all.filter(c=>c.box>=4).length,topics={};all.forEach(c=>(topics[c.topic]=topics[c.topic]||[]).push(c));
+ el.innerHTML=`${E.msg?`<div class="card hook"><b>${E.msg}</b></div>`:""}
+ <div class="card"><p>Every idea you learn starts to fade unless you revisit it. LearnLoop loops each idea back right <i>before</i> you would forget it. Missed quiz questions and key terms become flashcards automatically.</p></div>
+ <div class="stats"><div class="stat"><b>${all.length}</b><span>Cards in your deck</span></div><div class="stat"><b>${due.length}</b><span>Due now</span></div><div class="stat"><b>${mastered}</b><span>Well remembered</span></div></div>
+ ${all.length?`<div class="row" style="margin:0 0 16px">${due.length?`<button onclick="startReview()">Start review · ${due.length} due</button>`:`<button class="ghost" disabled>🎉 All caught up</button>`}<button class="ghost" onclick="skipDay()" title="Demo helper: pretend a day has passed so cards become due">⏩ Skip a day (demo)</button></div>`:`<div class="card"><p>Your deck is empty. Open any topic and choose <b>Terms &amp; myths → Add to Loop Review</b>, or miss a quiz question and it lands here automatically.</p><div class="row"><button onclick="go('home')">Pick a topic</button></div></div>`}
+ ${PF.offset?`<p class="note">Simulated days ahead: ${PF.offset} <button class="chip" onclick="PF.offset=0;savePF();hud();renderEcho()">reset</button></p>`:""}
+ <div class="card"><h3>Why spaced review works</h3>${curveSVG()}<p class="note">Illustrative model (exponential forgetting; reviews at days 1, 3, 7 and 14). Practice testing and spaced practice are rated high-utility study techniques in research (Dunlosky et al., 2013).</p></div>
+ ${Object.keys(topics).length?`<div class="card"><h3>Your deck by topic</h3>${Object.entries(topics).map(([t,cs])=>{const avg=Math.round(cs.reduce((a,c)=>a+c.box,0)/cs.length/6*100),dn=cs.filter(c=>c.due<=nowT()).length;return`<div class="hist"><span>${cs[0].icon} <b>${esc(t)}</b> · ${cs.length} cards${dn?` · <span style="color:var(--echo)">${dn} due</span>`:""}</span><span style="min-width:120px"><div class="mbar" style="margin:6px 0"><i style="width:${avg}%"></i></div></span></div>`}).join("")}</div>`:""}`;E.msg=""}
+function startReview(){const q=dueCards().map(c=>c.id);if(!q.length)return;E={on:true,q,done:0,total:q.length,flip:false,msg:""};renderEcho()}
+function rate(r){const id=E.q.shift(),c=PF.cards[id];c.reps++;
+ if(r==="forgot"){c.lapses++;c.box=0;c.due=nowT();E.q.push(id)}else{c.box=nextBox(c,r);c.due=nowT()+INT[c.box]*DAY;E.done++}
+ E.flip=false;savePF();renderEcho()}
+function finishEcho(){const n=E.done;E.on=false;if(n>0){E.msg=`🎉 Session complete: ${n} card${n>1?"s":""} reviewed.`;badge("first_echo");award(n*3,"Loop Review")}renderEcho()}
+function skipDay(){PF.offset++;savePF();hud();toast("⏩ A day has passed (demo). Cards are due again.");renderEcho()}
+function addTerms(quiet){const d=S.data;if(!d||!d.gloss||!d.gloss.length){if(!quiet)toast("No key terms for this topic in demo mode");return 0}let n=0;
+ d.gloss.forEach(g=>{if(addCard(d.name,d.icon,d.name+"|t|"+g[0],`What is "${g[0]}"? (${d.name})`,g[1]))n++});savePF();hud();if(!quiet)toast(n?`📚 ${n} cards added to Loop Review`:"Those terms are already in Loop Review");return n}
+
+/* ===== FOCUS ZONE ===== */
+let F={dur:25,left:1500,run:false,end:0,tm:null,intent:""};
+const TIPS=["Put your phone in another room.","Drink some water before you start.","One topic per session. Don't multitask.","Jot distractions on paper and handle them later.","After the session, explain what you learned out loud."];
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function renderFocus(){const tot=F.dur*60,fm=PF.focusToday.d===todayStr()?PF.focusToday.m:0;
+ $("focus").innerHTML=`<div class="card" style="text-align:center"><div id="fring">${ring((tot-F.left)/tot*100,210,fmt(F.left),44)}</div>
+ <div class="chips" style="justify-content:center;margin:14px 0">${[1,5,15,25,45].map(m=>`<button class="chip ${F.dur===m?'on':''}" onclick="setDur(${m})">${m===1?"1 min (demo)":m+" min"}</button>`).join("")}</div>
+ <input type="text" style="max-width:420px" placeholder="What will you focus on? (optional)" value="${esc(F.intent)}" oninput="F.intent=this.value" aria-label="Focus intention">
+ <div class="row" style="justify-content:center"><button onclick="toggleF()" style="padding:12px 28px">${F.run?"Pause":"Start focus"}</button><button class="ghost" style="padding:12px 20px;border-radius:12px" onclick="resetF()">Reset</button></div>
+ <p class="note">💡 ${TIPS[new Date().getMinutes()%TIPS.length]}</p></div>
+ <div class="stats"><div class="stat"><b>${fm}</b><span>Minutes focused today</span></div><div class="stat"><b>${PF.focusMin}</b><span>Total focus minutes</span></div><div class="stat"><b>${PF.sessions}</b><span>Sessions finished</span></div></div>`}
+function tick(){F.left=Math.max(0,Math.ceil((F.end-Date.now())/1000));const r=$("fring");if(r)r.innerHTML=ring((F.dur*60-F.left)/(F.dur*60)*100,210,fmt(F.left),44);document.title=F.run?`${fmt(F.left)} · LearnLoop`:ORIGTITLE;if(F.left<=0)doneF()}
+function toggleF(){if(F.run){F.run=false;clearInterval(F.tm);document.title=ORIGTITLE}else{F.run=true;F.end=Date.now()+F.left*1000;F.tm=setInterval(tick,250)}renderFocus()}
+function resetF(){F.run=false;clearInterval(F.tm);F.left=F.dur*60;document.title=ORIGTITLE;renderFocus()}
+function setDur(m){if(F.run)return;F.dur=m;F.left=m*60;renderFocus()}
+function doneF(){clearInterval(F.tm);F.run=false;F.left=F.dur*60;document.title=ORIGTITLE;PF.focusMin+=F.dur;PF.sessions++;if(PF.focusToday.d!==todayStr())PF.focusToday={d:todayStr(),m:0};PF.focusToday.m+=F.dur;savePF();badge("focus");award(Math.max(3,Math.round(F.dur/2.5)),"Focus session");toast("☕ Session done! Take a short break.",1);renderFocus()}
+
+/* ===== LEARN TAB (live level/style switch, highlighted terms, listen, Tamil) ===== */
+TABS.length=0;TABS.push(["learn","Learn"],["map","Concept map"],["gloss","Terms & myths"],["quiz","Quiz"],["teach","Teach-back"],["challenge","Challenge"],["ask","Ask tutor"],["notes","Notes"]);
+const LN=["Beginner","Intermediate","Advanced"];
+function hl(t){const g=S.data.gloss||[];let h=esc(t);if(!g.length)return h;
+ const re=new RegExp("\\b("+g.map(x=>x[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).sort((a,b)=>b.length-a.length).join("|")+")\\b","gi");
+ return h.replace(re,m=>{const x=g.find(y=>y[0].toLowerCase()===m.toLowerCase());return`<span class="term" tabindex="0" role="button" data-def="${esc(x[1])}" onclick="showDef(this)" onkeydown="if(event.key==='Enter')showDef(this)">${m}</span>`})}
+function showDef(el){const b=$("defbox");b.classList.remove("hide");b.innerHTML="";const s=document.createElement("b");s.textContent=el.textContent;b.append(s,": "+el.dataset.def)}
+function speak(t,l){if(!("speechSynthesis" in window)){toast("Read-aloud isn't supported in this browser");return}
+ if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+ const u=new SpeechSynthesisUtterance(t);u.lang=l||"en-IN";u.rate=.95;
+ if(l&&l.startsWith("ta")&&!speechSynthesis.getVoices().some(v=>v.lang.startsWith("ta")))toast("No Tamil voice found on this device. It may read in a default voice.");
+ speechSynthesis.speak(u)}
+function mic(id,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Voice input isn't supported here. Try Chrome.");return}
+ const r=new SR();r.lang="en-IN";r.interimResults=false;btn.classList.add("rec");
+ r.onresult=e=>{const t=$(id);t.value=(t.value+" "+e.results[0][0].transcript).trim();t.dispatchEvent(new Event("input"))};
+ r.onend=r.onerror=()=>btn.classList.remove("rec");r.start()}
+const micOK=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function toggleTa(){S.ta=!S.ta;if(S.ta)badge("tamil");renderPane()}
+function renderLearn(p){const d=S.data,one=d.explain[1].split(/(?<=\.)\s/)[0];
+ $("jb").textContent=`${d.icon} ${LN[S.level-1]} · ${S.style}`;
+ p.innerHTML=`${d.generic?'<div class="toast">Template mode: this topic isn\'t in the demo library, so you get a structured study scaffold. A connected LLM would write a full custom lesson here.</div>':""}
+ <div class="ctl"><div class="chips" aria-label="Level">${[1,2,3].map(n=>`<button class="chip ${S.level===n?"on":""}" onclick="S.level=${n};renderPane()">${LN[n-1]}</button>`).join("")}</div>
+ <div class="chips" aria-label="Style">${STYLES.map(([l,v])=>`<button class="chip ${S.style===v?"on":""}" onclick="S.style='${v}';renderPane()">${l}</button>`).join("")}</div>
+ <div class="chips"><button class="chip" onclick="speak(S.data.explain[S.level])">🔊 Listen / stop</button><button class="chip ${S.ta?"on":""}" onclick="toggleTa()">🌐 தமிழில்</button></div></div>
+ <div class="card key"><h3>🔑 In one line</h3><p>${esc(one)}</p></div>
+ <div class="card hook"><h3>Hook · ${S.style}</h3><p>${esc(d.hook[S.style])}</p></div>
+ <div class="card"><h3>Explanation (${LN[S.level-1]})</h3><p>${hl(d.explain[S.level])}</p><div id="defbox" class="defbox hide" aria-live="polite"></div>${(d.gloss||[]).length?'<p class="note">Tap a dotted term to see its meaning.</p>':""}</div>
+ ${S.ta?`<div class="card simple"><h3>🌐 தமிழில் சுருக்கம்</h3>${d.ta?`<p lang="ta">${esc(d.ta)}</p><button class="chip" onclick="speak(S.data.ta,'ta-IN')">🔊 கேளுங்கள்</button>`:"<p>Tamil summaries are included for the demo topics. With a connected LLM, any topic can be translated instantly.</p>"}</div>`:""}
+ <div class="actions" style="justify-content:flex-start"><button class="btn3" onclick="S.tab='quiz';renderTabs();renderPane()">Test me →</button><button class="btn2" onclick="S.tab='teach';renderTabs();renderPane()">Teach it back</button>${(d.gloss||[]).length?`<button class="btn2" onclick="addTerms()">＋ Key terms to Loop Review</button>`:""}</div>`}
+
+/* ===== TERMS & MYTHS ===== */
+function renderGloss(p){const d=S.data;
+ if(!d.gloss.length){p.innerHTML=`<div class="card"><h3>Terms &amp; myths</h3><p>Key terms and myth-busters are written for the demo topics. A connected LLM would generate them for any topic.</p></div>`;return}
+ p.innerHTML=`<h3 class="sec" style="margin-top:6px">🔨 Myth busters</h3>${d.myths.map((m,i)=>`<button class="myth" onclick="reveal(this,${i})"><span class="mh">Myth</span><b>${esc(m[0])}</b><span class="rv hide">✅ Reality: ${esc(m[1])}</span><small>Tap to reveal the truth</small></button>`).join("")}
+ <h3 class="sec">📚 Key terms</h3><div class="card"><dl class="dl" style="margin:0">${d.gloss.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join("")}</dl><div class="row"><button onclick="addTerms()">＋ Add all to Loop Review</button></div></div>`}
+function reveal(btn,i){const rv=btn.querySelector(".rv");rv.classList.remove("hide");btn.querySelector("small").remove();const k=S.data.name+i;if(!PF.seen[k]){PF.seen[k]=1;PF.myths++;savePF();if(PF.myths>=3)badge("myth")}}
+
+/* ===== TEACH-BACK ===== */
+S.tb={};
+function renderTeach(p){const d=S.data,best=PF.teach[d.name];
+ p.innerHTML=`<div class="card hook"><h3>🎓 Teach it back</h3><p>The Feynman technique: explain <b>${esc(d.name)}</b> to a friend in your own words, without peeking. Gaps in your explanation show what to revise.</p>
+ <textarea id="tb" rows="6" placeholder="Start typing, or use the mic…" aria-label="Your explanation">${esc(S.tb[d.name]||"")}</textarea>
+ <div class="row" style="justify-content:space-between;align-items:center"><span class="note" id="wc" style="margin:0">0 words${best!=null?` · best score ${best}%`:""}</span><span style="display:flex;gap:8px">${micOK()?`<button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="mic('tb',this)">🎤 Speak</button>`:""}<button style="padding:10px 18px" onclick="gradeTB()">Check my explanation</button></span></div></div><div id="tbres"></div>`;
+ const t=$("tb"),wc=()=>{S.tb[d.name]=t.value;$("wc").textContent=(t.value.trim()?t.value.trim().split(/\s+/).length:0)+" words"+(best!=null?` · best score ${best}%`:"")};t.addEventListener("input",wc);wc()}
+function gradeTB(){const d=S.data,txt=$("tb").value.trim(),words=txt?txt.split(/\s+/).length:0;
+ if(words<15){$("tbres").innerHTML=`<div class="toast">Write at least 15 words so I can give useful feedback.</div>`;return}
+ const res=d.keys.map(([re,l])=>({l,ok:new RegExp(re,"i").test(txt)})),got=res.filter(r=>r.ok).length,score=Math.round(got/res.length*100),ex=/example|for instance|such as|imagine|like a/i.test(txt),prev=PF.teach[d.name];
+ const msg=score>=80?"Excellent! You could teach this to someone.":score>=50?"Good start. Add the missing ideas below and try again.":"Review the Learn tab, then try again in your own words.";
+ $("tbres").innerHTML=`<div class="card"><div class="res">${ring(score,110,score+"%",26)}<div style="flex:1;min-width:220px"><h3>${msg}</h3><p class="note" style="margin:4px 0 0">${ex?"👍 You used an example, which is a strong teaching move.":"💡 Try adding a real-world example."}</p></div></div>
+ <div style="margin-top:14px">${res.map(r=>`<span class="${r.ok?"tagok":"tagno"}">${r.ok?"✓":"✗"} ${esc(r.l)}</span>`).join("")}</div>
+ <p class="note">Demo scoring checks for key ideas. A connected LLM would judge meaning and accuracy.</p>
+ <div class="row"><button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="this.parentNode.nextElementSibling.classList.toggle('hide')">Compare with a model explanation</button></div><div class="defbox hide">${esc(d.explain[S.level])}</div></div>`;
+ if(prev==null||score>prev){PF.teach[d.name]=score;savePF();award(score>=60?15:5,"Teach-back")}
+ if(score>=80)badge("teacher")}
+
+/* ===== NOTES ===== */
+function sheet(){const d=S.data;let s=`# ${d.name} — LearnLoop study sheet\n_${cur()?cur().name+" · ":""}${new Date().toDateString()}_\n\n## Explanation (${LN[S.level-1]})\n${d.explain[S.level]}\n\n`;
+ if(d.gloss.length)s+="## Key terms\n"+d.gloss.map(g=>`- **${g[0]}**: ${g[1]}`).join("\n")+"\n\n";
+ if(d.myths.length)s+="## Myths vs reality\n"+d.myths.map(m=>`- ❌ ${m[0]}\n  ✅ ${m[1]}`).join("\n")+"\n\n";
+ s+=`## Challenge\n${d.challenge}\n\n`;
+ const miss=[...new Set(MEM.filter(m=>m.topic===d.name).flatMap(m=>m.missed))];if(miss.length)s+="## Areas to revise\n"+miss.map(x=>"- "+x).join("\n")+"\n\n";
+ if(PF.notes[d.name])s+="## My notes\n"+PF.notes[d.name]+"\n";return s}
+function renderNotes(p){const d=S.data;
+ p.innerHTML=`<div class="card"><h3>📝 My notes · ${esc(d.name)}</h3><textarea id="nt" rows="8" placeholder="Write your own summary, questions, or memory tricks. Notes save automatically in this browser." aria-label="Notes">${esc(PF.notes[d.name]||"")}</textarea>
+ <div class="row"><button onclick="dlSheet()">⬇ Download study sheet</button><button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="copySheet()">Copy</button></div>
+ <p class="note">The study sheet bundles the explanation, key terms, myths, challenge, areas to revise and your notes into one Markdown file.</p></div>`;
+ let tm;$("nt").addEventListener("input",e=>{PF.notes[d.name]=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{savePF();if(e.target.value.trim().length>=20)badge("noter")},600)})}
+function dlSheet(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sheet()],{type:"text/markdown"}));a.download=`LearnLoop-${S.data.name.replace(/\W+/g,"-")}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function copySheet(){try{navigator.clipboard.writeText(sheet()).then(()=>toast("Copied to clipboard"),()=>toast("Couldn't copy. Use download instead."))}catch(e){toast("Couldn't copy. Use download instead.")}}
+
+/* ===== QUIZ with confidence rating ===== */
+function setConf(k,b){S.quiz.conf=k;b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))}
+renderQuiz=function(p){
+ if(!S.quiz){S.quiz={diff:S.level,i:0,score:0,used:new Set(),missed:[],trace:[],cur:null,ans:null,done:false,conf:"think",xp:0,cal:{sureWrong:0,sureRight:0,guessRight:0,guessWrong:0}};S.quiz.cur=nextQ(S.quiz)}
+ const q=S.quiz;if(q.done)return renderResult(p);const c=q.cur;
+ p.innerHTML=`<div class="dots"><span>Question ${q.i+1} of ${N_Q}</span><span style="margin-left:auto">Difficulty <span class="lvl">${[1,2,3].map(n=>`<b class="${n<=q.diff?"f":""}"></b>`).join("")}</span></span></div>
+ <div class="bar" style="margin-top:8px"><i style="width:${q.i/N_Q*100}%"></i></div>
+ <div class="card"><h3>${esc(c.q)}</h3>
+ <div class="conf"><span>How sure are you?</span>${[["guess","🎲 Guess"],["think","🤔 Think so"],["sure","💪 Sure"]].map(([k,l])=>`<button class="chip ${q.conf===k?"on":""}" onclick="setConf('${k}',this)">${l}</button>`).join("")}</div>
+ ${c.o.map((o,i)=>`<button class="opt" onclick="answer(${i})">${esc(o)}</button>`).join("")}<div id="fb"></div></div>`};
+answer=function(i){const q=S.quiz,c=q.cur;if(q.ans!==null)return;q.ans=i;const ok=i===c.a,cf=q.conf;q.used.add(c);
+ document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===c.a)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+ const k=cf==="sure"?(ok?"sureRight":"sureWrong"):cf==="guess"?(ok?"guessRight":"guessWrong"):null;if(k){q.cal[k]++;PF.calib[k]++}
+ let html=`<p style="margin-top:14px"><b>${ok?"✅ Correct!":"❌ Not quite."}</b> ${esc(c.x)}</p>`;
+ if(ok){q.score++;q.xp+=cf==="sure"?12:10;q.diff=Math.min(3,q.diff+1);html+=`<p class="note">${cf==="guess"?"Lucky or intuition? Worth checking why it's right. ":""}Raising the difficulty.</p>`}
+ else{q.missed.push(c.tag);q.diff=Math.max(1,q.diff-1);
+  const added=addCard(S.data.name,S.data.icon,S.data.name+"|q|"+c.q,c.q,`${c.o[c.a]}. ${c.x}`);savePF();hud();
+  html+=`${cf==="sure"?`<p class="note" style="color:var(--bad)">⚠️ You were sure, but this was wrong. That's a blind spot worth revisiting.</p>`:""}${added?`<p class="note">📌 Saved to Loop Review so it comes back before you forget it.</p>`:""}<div class="card simple" style="margin-top:10px"><h3>Let me simplify that</h3><p>${esc(S.data.explain[1])}</p><p style="margin-top:8px">${esc(S.data.reteach)}</p></div>`}
+ q.trace.push(c.d);q.i++;const last=q.i>=N_Q||!nextQ(q);
+ html+=`<div class="row"><button onclick="${last?"finishQuiz()":"advance()"}">${last?"See results":"Next question →"}</button></div>`;$("fb").innerHTML=html};
+const _fq=finishQuiz;finishQuiz=function(){const q=S.quiz;_fq();if(q.score===q.i&&q.i>=3)badge("ace");
+ if(!PF.topicsDone.includes(S.data.name)){PF.topicsDone.push(S.data.name);if(PF.topicsDone.length>=3)badge("explorer")}
+ award(q.xp+20,"Quiz complete");hud()};
+const _rr=renderResult;renderResult=function(p){_rr(p);const q=S.quiz,c=q.cal,sure=c.sureRight+c.sureWrong;
+ const cal=c.sureWrong?`You were <b>sure</b> on ${c.sureWrong} answer${c.sureWrong>1?"s":""} that turned out wrong. Those blind spots are now in Loop Review.`:sure?"Your confidence matched your results. Nice self-awareness.":"Rate how sure you are before answering to see where your blind spots are.";
+ p.insertAdjacentHTML("beforeend",`<div class="card"><h3>🧭 Confidence check</h3><p>${cal}</p><div class="chips" style="margin-top:10px"><button class="chip" onclick="S.tab='teach';renderTabs();renderPane()">🎓 Teach it back next</button><button class="chip" onclick="go('echo')">🔔 Open Loop Review</button></div></div>`)};
+
+/* ===== CHALLENGE completion ===== */
+const _rp=renderPane;
+renderPane=function(){const p=$("pane");
+ if(S.tab==="learn")renderLearn(p);else if(S.tab==="gloss")renderGloss(p);else if(S.tab==="teach")renderTeach(p);else if(S.tab==="notes")renderNotes(p);
+ else{_rp();if(S.tab==="challenge"){const done=PF.chal[S.data.name];p.insertAdjacentHTML("beforeend",`<div class="actions" style="justify-content:flex-start"><button class="${done?"ghost":"btn3"}" ${done?"disabled":""} onclick="doneChal()">${done?"✅ Challenge completed":"✅ I did it (+15 XP)"}</button></div>`)}}};
+function doneChal(){PF.chal[S.data.name]=1;savePF();award(15,"Challenge completed");renderPane()}
+
+/* ===== ASK TUTOR ===== */
+renderChat=function(p){const chips=["Explain it simply","Give me an example","Go deeper","Why does it matter?","Quiz me","In Tamil"];
+ p.innerHTML=`<div class="card"><div class="chat" id="chat">${S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join("")}</div>
+ <div class="chips" style="margin-top:12px">${chips.map((c,i)=>`<button class="chip" onclick="askText(${JSON.stringify(c).replace(/"/g,"&quot;")})">${c}</button>`).join("")}</div>
+ <form class="row" onsubmit="ask(event)"><input type="text" id="q" placeholder="Ask a follow-up question…" autocomplete="off" aria-label="Question">${micOK()?`<button type="button" class="ghost" onclick="mic('q',this)" aria-label="Speak">🎤</button>`:""}<button>Send</button></form>
+ <div class="note">Demo tutor: matches keywords against a small library. In the full build this calls an LLM with the lesson as context.</div></div>`;
+ const c=$("chat");c.scrollTop=c.scrollHeight};
+function tutorReply(v){const d=S.data,low=v.toLowerCase();
+ if(low==="explain it simply")return d.explain[1]+" "+d.reteach;
+ if(low==="give me an example")return d.reteach;
+ if(low==="go deeper")return d.explain[3];
+ if(low==="why does it matter?")return d.hook.practical;
+ if(low==="in tamil")return d.ta||"Tamil summaries are available for the demo topics.";
+ if(low==="quiz me"){setTimeout(()=>{S.tab="quiz";renderTabs();renderPane()},700);return"Great idea. Opening a quiz for you…"}
+ const hit=d.qa.find(x=>x.k.some(k=>low.includes(k)));if(hit)return hit.a;
+ const g=(d.gloss||[]).find(x=>low.includes(x[0].toLowerCase()));if(g)return`${g[0]}: ${g[1]}`;
+ if(/simpl|easier|eli5|don't understand|confus/.test(low))return d.explain[1]+" "+d.reteach;
+ if(/example/.test(low))return d.reteach;
+ if(/deeper|advanced|more detail/.test(low))return d.explain[3];
+ if(/matter|useful|real.?world/.test(low))return d.hook.practical;
+ return"Good question. In the full version, an AI model would answer using this lesson as context. For now, try the quick buttons, ask about a key term, or open the concept map."}
+function askText(v){S.chat.push({r:"u",t:v});S.chat.push({r:"a",t:tutorReply(v)});renderPane()}
+ask=function(e){e.preventDefault();const v=$("q").value.trim();if(v)askText(v)};
+
+/* ===== PROGRESS DASHBOARD extras ===== */
+const _rd=renderDash;
+renderDash=function(){_rd();const r=rank(),pct=r.hi?Math.round((PF.xp-r.lo)/(r.hi-r.lo)*100):100,c=PF.calib,sure=c.sureRight+c.sureWrong,tp=Object.values(KB);
+ const started=tp.map((k,i)=>({k,i,m:mastery(k.name)}));
+ const rec=started.find(x=>x.m==null)||started.slice().sort((a,b)=>a.m-b.m)[0];
+ const html=`<div class="stats"><div class="stat" style="display:flex;gap:14px;align-items:center">${ring(Math.min(100,todayXP()*2),84,todayXP()+"",20)}<div><b style="font-size:1.1rem">${todayXP()}/50 XP</b><span>Today's goal</span></div></div>
+  <div class="stat"><b>🔥 ${streakNow()}</b><span>Day streak</span></div>
+  <div class="stat"><b>${r.name}</b><span>${PF.xp} XP${r.hi?` · ${r.hi-PF.xp} to ${RANKS[r.i+1][1]}`:" · max rank"}</span><div class="mbar"><i style="width:${pct}%"></i></div></div></div>
+  <div class="card"><h3>🧭 Mastery roadmap</h3><p class="note" style="margin:0 0 12px">Mastery combines your latest quiz score and best teach-back score. Recommended next: <b>${rec.k.icon} ${esc(rec.k.name)}</b></p>
+  <div class="tgrid">${started.map(x=>`<button class="tcard" onclick="quick(${x.i})"><span class="ic">${x.k.icon}</span><b>${esc(x.k.name)}</b><span class="note" style="margin:0">${x.m==null?"Not started":x.m>=80?"Mastered ✓":"Learning · "+x.m+"%"}</span><div class="mbar"><i style="width:${x.m||0}%"></i></div></button>`).join("")}</div></div>
+  <div class="card"><h3>🏅 Badges</h3><div class="bdgs">${Object.entries(BADGES).map(([k,b])=>{const on=PF.badges.includes(k);return`<div class="bdg ${on?"on":""}"><span>${b[0]}</span><b>${b[1]}</b><small>${on?"Unlocked":b[2]}</small></div>`}).join("")}</div></div>
+  <div class="card"><h3>Confidence insight</h3><p>${sure>=3?`When you said <b>Sure</b>, you were right ${Math.round(c.sureRight/sure*100)}% of the time (${c.sureRight}/${sure}).${c.sureWrong?" Review the flagged cards in Loop Review to fix those blind spots.":""}`:"Rate your confidence in quizzes to unlock this insight."}</p></div>`;
+ $("dash").insertAdjacentHTML("afterbegin",html)};
+resetData=function(){if(confirm("Clear all saved progress, cards, XP and badges?")){MEM=[];save(MEM);PF=defaults();savePF();hud();renderDash()}};
+
+/* ===== HOME extras ===== */
+function quick(i){$("topic").value=Object.values(KB)[i].name;go("home");start()}
+function surprise(){quick(Math.floor(Math.random()*Object.keys(KB).length))}
+function renderHomeX(){const due=dueCards().length;
+ $("homex").innerHTML=`<div class="actions" style="margin:-6px 0 22px"><button class="btn3" onclick="tourStart()">▶ 60-second tour</button><button class="btn2" onclick="surprise()">🎲 Surprise me</button></div>
+ <div class="strip"><div class="mini">${ring(Math.min(100,todayXP()*2),64,todayXP()+"",16)}<div><b>Daily goal</b><span>${todayXP()} / 50 XP</span></div></div>
+ <div class="mini"><span style="font-size:2rem">🔥</span><div><b>${streakNow()}-day streak</b><span>Learn a little every day</span></div></div>
+ <button class="mini" style="text-align:left;color:inherit" onclick="go('echo')"><span style="font-size:2rem">🔔</span><div><b>${due} card${due===1?"":"s"} due</b><span>Open Loop Review</span></div></button></div>
+ <h3 class="sec">Pick a topic</h3><div class="tgrid">${Object.values(KB).map((k,i)=>{const m=mastery(k.name);return`<button class="tcard" onclick="quick(${i})"><span class="ic">${k.icon}</span><b>${esc(k.name)}</b><span class="note" style="margin:0">${m==null?"New":"Mastery "+m+"%"}</span><div class="mbar"><i style="width:${m||0}%"></i></div></button>`}).join("")}</div>
+ <h3 class="sec">Built on learning science</h3><div class="sci"><div><b>Retrieval practice</b><span>Testing yourself beats rereading. Every quiz and flashcard is a test.</span></div><div><b>Spaced repetition</b><span>Loop Review resurfaces ideas just before you forget them.</span></div><div><b>Self-explanation</b><span>Teach-back (the Feynman technique) exposes gaps in understanding.</span></div><div><b>Metacognition</b><span>Confidence ratings show where you think you know but don't.</span></div></div>`}
+
+/* ===== GUIDED TOUR (for judges) ===== */
+let T=-1;
+const tabGo=t=>()=>{go("j");S.tab=t;renderTabs();renderPane()};
+const TOUR=[["Meet LearnLoop","Enter any topic, then pick a level and style. Switch level or style live. Dotted terms explain themselves, and you can listen or read in Tamil.",tabGo("learn")],
+ ["Visual concept maps","Hard ideas become connected steps. Tap any node to see how it links to the whole.",()=>{tabGo("map")();pick(2)}],
+ ["Adaptive quiz + confidence","Questions get easier or harder as you answer. Rate how sure you are to expose blind spots. Missed questions are saved automatically.",tabGo("quiz")],
+ ["Teach it back","The Feynman technique: explain in your own words and get instant feedback on which ideas you covered.",tabGo("teach")],
+ ["Loop Review","Key terms and missed questions return as flashcards, scheduled just before you'd forget them.",()=>{addTerms(true);go("echo")}],
+ ["Progress & rewards","XP, streaks, badges, a mastery roadmap and confidence insights keep students motivated.",()=>go("dash")],
+ ["Focus zone","A built-in Pomodoro timer for deep study sessions. Finishing one earns XP.",()=>go("focus")]];
+function tourStart(){S.level=2;S.style="visual";$("topic").value="Photosynthesis";start();T=0;tourShow()}
+function tourShow(){let el=$("tour");if(!el){el=document.createElement("div");el.id="tour";el.setAttribute("role","dialog");el.setAttribute("aria-label","Guided tour");document.body.appendChild(el)}
+ const s=TOUR[T];s[2]();el.innerHTML=`<div class="tdots">${TOUR.map((_,i)=>`<i class="${i<=T?"on":""}"></i>`).join("")}</div><h3>${T+1}. ${s[0]}</h3><p>${s[1]}</p><div class="trow"><button class="btn2" onclick="tourEnd()">Close</button><span style="display:flex;gap:8px">${T?`<button class="btn2" onclick="T--;tourShow()">Back</button>`:""}<button class="btn3" onclick="${T===TOUR.length-1?"tourEnd()":"T++;tourShow()"}">${T===TOUR.length-1?"Finish":"Next →"}</button></span></div>`}
+function tourEnd(){T=-1;const el=$("tour");if(el)el.remove();go("home")}
+
+/* ===== NAV & BOOT ===== */
+go=function(v){["home","j","dash","echo","focus"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ $("n-home").classList.toggle("on",v==="home"||v==="j");["dash","echo","focus"].forEach(x=>$("n-"+x).classList.toggle("on",v===x));
+ if(v==="dash")renderDash();if(v==="echo")renderEcho();if(v==="focus")renderFocus();if(v==="home")renderHomeX();window.scrollTo(0,0)};
+const _st=start;start=function(){if(!$("topic").value.trim()){$("topic").focus();return}S.ta=false;_st()};
+$("n-echo").onclick=()=>{E.on=false;go("echo")};$("n-focus").onclick=()=>go("focus");
+document.querySelector(".feat").insertAdjacentHTML("beforeend",[["Loop Review","Spaced flashcards that return before you forget."],["Teach-back","Explain it yourself and get instant feedback."],["Confidence check","Rate how sure you are and expose blind spots."],["Myths &amp; key terms","Bust common misconceptions fast."],["Tamil, voice &amp; listen","தமிழ் summaries, read-aloud and mic input."],["XP, streaks &amp; focus timer","Stay motivated and study deeply."]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join(""));
+/* ===== STUDENT PROFILES (per-device login, data kept per student) ===== */
+const AVS=["🦊","🐼","🦉","🐯","🦄","🐬","🚀","🌟","🎨","⚽","🎸","🌈"];
+const CLASSES=["","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","College","Self-learner"];
+const getUsers=()=>{try{return JSON.parse(localStorage.getItem(K.users)||"[]")}catch(e){return[]}};
+const setUsers=u=>{try{localStorage.setItem(K.users,JSON.stringify(u))}catch(e){toast("Browser storage is blocked, so progress can't be saved")}};
+const cur=()=>getUsers().find(u=>u.id===USER);
+async function hp(pin,salt){const s=salt+":"+pin;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return"f"+h}
+function loadPF(){if(!USER)return defaults();try{return Object.assign(defaults(),JSON.parse(localStorage.getItem(K.pf())||"{}"))}catch(e){return defaults()}}
+let selAv=AVS[0];
+function authShow(view,arg){let o=$("auth");if(!o){o=document.createElement("div");o.id="auth";o.className="ovl";document.body.appendChild(o)}
+ const us=getUsers();if(view==="pick"&&!us.length)view="new";
+ const logo=`<div class="logo" style="justify-content:center;margin-bottom:10px"><i></i>LearnLoop</div>`;let h="";
+ if(view==="pick")h=`${logo}<h2 style="text-align:center">Who's learning today?</h2><div class="avs">${us.map(u=>`<button class="uc" onclick="authShow('pin','${u.id}')"><span>${u.av}</span><b>${esc(u.name)}</b><small>${u.cls?esc(u.cls):"Student"}</small></button>`).join("")}<button class="uc" onclick="authShow('new')"><span>＋</span><b>New student</b><small>Create profile</small></button></div><p class="note" style="text-align:center">Each student's progress is saved on this device, so nothing is erased when you log out.</p>`;
+ else if(view==="pin"){const u=us.find(x=>x.id===arg);h=`${logo}<div class="panel" style="margin:10px 0;text-align:center"><div style="font-size:3rem">${u.av}</div><h2>${esc(u.name)}</h2><form onsubmit="authPin(event,'${u.id}')"><label class="l" for="pin">Enter your 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="text-align:center;letter-spacing:.6em;max-width:200px" autofocus><div class="err" id="aerr" role="alert"></div><button class="go">Log in</button></form><button class="btn2" style="margin-top:12px" onclick="authShow('pick')">← Not you?</button></div>`}
+ else h=`${logo}<h2 style="text-align:center">Create your student profile</h2><form class="panel" style="margin:16px 0" onsubmit="authNew(event)"><label class="l" for="nm">Your name</label><input id="nm" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Priya"><label class="l">Pick an avatar</label><div class="chips" id="avc">${AVS.map(a=>`<button type="button" class="chip av ${a===selAv?"on":""}" onclick="selAv='${a}';document.querySelectorAll('#avc .chip').forEach(c=>c.classList.toggle('on',c.textContent==='${a}'))">${a}</button>`).join("")}</div><label class="l" for="cl">Class (optional)</label><select id="cl">${CLASSES.map(c=>`<option value="${c}">${c||"Select…"}</option>`).join("")}</select><label class="l" for="p1">Choose a 4-digit PIN</label><input id="p1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" style="letter-spacing:.6em;max-width:200px"><label class="l" for="p2">Confirm PIN</label><input id="p2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" style="letter-spacing:.6em;max-width:200px"><div class="err" id="aerr" role="alert"></div><button class="go">Create &amp; start learning →</button><p class="note">The PIN is a simple lock for a shared device. Profiles live in this browser, so use <b>Backup</b> in your profile to keep a copy.</p></form>${us.length?`<div style="text-align:center"><button class="btn2" onclick="authShow('pick')">← Back</button></div>`:""}`;
+ o.innerHTML=`<div class="abox">${h}</div>`;const f=o.querySelector("input");if(f)setTimeout(()=>f.focus(),50)}
+const aerr=m=>{const e=$("aerr");e.textContent=m;e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")};
+async function authPin(e,id){e.preventDefault();const u=getUsers().find(x=>x.id===id),pin=$("pin").value;if(await hp(pin,u.salt)===u.ph)login(id);else{aerr("Wrong PIN. Try again.");$("pin").value="";$("pin").focus()}}
+async function authNew(e){e.preventDefault();const name=$("nm").value.trim().replace(/\s+/g," "),p1=$("p1").value,p2=$("p2").value,us=getUsers();
+ if(name.length<2)return aerr("Please enter your name (at least 2 letters).");
+ if(us.some(u=>u.name.toLowerCase()===name.toLowerCase()))return aerr("That name is already used on this device. Add an initial or number.");
+ if(!/^\d{4}$/.test(p1))return aerr("PIN must be exactly 4 digits.");
+ if(p1!==p2)return aerr("The two PINs don't match.");
+ const salt=Math.random().toString(36).slice(2,10),id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ setUsers([...us,{id,name,av:selAv,cls:$("cl").value,salt,ph:await hp(p1,salt),created:Date.now(),last:Date.now()}]);
+ if(!us.length){try{const m=localStorage.getItem("echomind"),p=localStorage.getItem("echomind_pro");USER=id;if(m)localStorage.setItem(K.mem(),m);if(p)localStorage.setItem(K.pf(),p)}catch(x){}}
+ login(id)}
+function login(id){USER=id;try{sessionStorage.setItem("lp_sess",id)}catch(e){}
+ const us=getUsers();us.forEach(u=>{if(u.id===id)u.last=Date.now()});setUsers(us);
+ MEM=load();PF=loadPF();S.quiz=null;S.data=null;S.tb={};S.ta=false;S.tab="learn";E={on:false,q:[],done:0,total:0,flip:false,msg:""};
+ const o=$("auth");if(o)o.remove();closeOvl();hud();$("topic").value="";go("home");toast(`${cur().av} Welcome, ${cur().name}!`)}
+function logout(){USER=null;try{sessionStorage.removeItem("lp_sess")}catch(e){}resetF();const t=$("tour");if(t)t.remove();closeOvl();MEM=[];PF=defaults();S.quiz=null;S.data=null;hud();go("home");authShow("pick")}
+function closeOvl(){const o=$("ovl");if(o)o.remove()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOvl()});
+function profileModal(){const u=cur();if(!u)return;closeOvl();const r=rank(),o=document.createElement("div");o.id="ovl";o.className="ovl modal";o.onclick=e=>{if(e.target===o)closeOvl()};
+ o.innerHTML=`<div class="abox panel" style="margin:0" role="dialog" aria-label="Student profile"><div style="text-align:center"><div style="font-size:3rem">${u.av}</div><h2>${esc(u.name)}</h2><p class="note" style="margin:0">${u.cls?esc(u.cls)+" · ":""}Joined ${new Date(u.created).toLocaleDateString()}</p></div>
+ <div class="stats" style="margin-top:16px"><div class="stat"><b>${PF.xp}</b><span>XP · ${r.name}</span></div><div class="stat"><b>${new Set(MEM.map(m=>m.topic)).size}</b><span>Topics studied</span></div><div class="stat"><b>${Object.keys(PF.cards).length}</b><span>Loop Review cards</span></div></div>
+ <div class="row" style="flex-wrap:wrap"><button onclick="backup()">⬇ Backup my data</button><button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="restore()">⬆ Restore backup</button></div>
+ <div class="row" style="flex-wrap:wrap"><button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="logout()">Switch student</button><button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="logout()">Log out</button><button class="ghost" style="padding:10px 16px;border-radius:12px;color:var(--bad)" onclick="delProfile()">Delete profile</button></div>
+ <p class="note">Logging out never deletes progress. Back up regularly, because clearing browser data would remove saved profiles.</p><div class="row"><button class="ghost" style="padding:10px 16px;border-radius:12px" onclick="closeOvl()">Close</button></div></div>`;document.body.appendChild(o)}
+function backup(){const u=cur(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"LearnLoop",v:1,name:u.name,av:u.av,cls:u.cls,exported:new Date().toISOString(),mem:MEM,pf:PF},null,1)],{type:"application/json"}));a.download=`LearnLoop-${u.name.replace(/\W+/g,"-")}-backup.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup downloaded")}
+function restore(){const i=document.createElement("input");i.type="file";i.accept="application/json,.json";i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="LearnLoop"||!Array.isArray(d.mem)||typeof d.pf!=="object")throw 0;if(!confirm("Replace this profile's current progress with the backup?"))return;MEM=d.mem;PF=Object.assign(defaults(),d.pf);save(MEM);savePF();hud();closeOvl();go("home");toast("Backup restored")}catch(e){toast("That file isn't a valid LearnLoop backup")}};r.readAsText(f)};i.click()}
+function delProfile(){const u=cur();if(!confirm(`Delete ${u.name}'s profile and all progress permanently? Download a backup first if you may need it.`))return;
+ try{localStorage.removeItem(K.mem());localStorage.removeItem(K.pf())}catch(e){}setUsers(getUsers().filter(x=>x.id!==USER));logout()}
+const _hud=hud;hud=function(){_hud();const u=USER&&cur();if(u)$("hud").insertAdjacentHTML("beforeend",`<button class="pill" onclick="profileModal()" aria-label="Open profile for ${esc(u.name)}">${u.av} ${esc(u.name)}</button>`)};
+const _rhx=renderHomeX;renderHomeX=function(){_rhx();const u=USER&&cur();if(!u)return;const last=MEM.slice(-1)[0],idx=last?Object.values(KB).findIndex(k=>k.name===last.topic):-1;
+ $("homex").insertAdjacentHTML("afterbegin",`<div class="card hook" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:2.2rem">${u.av}</span><div style="flex:1;min-width:200px"><h3 style="margin:0">${MEM.length?"Welcome back":"Welcome"}, ${esc(u.name)}!</h3><span class="note" style="margin:0">${last?`Last time: ${esc(last.topic)} (${last.score}/${last.total}).`:"Pick a topic below to start your first journey."}</span></div>${idx>=0?`<button class="btn3" onclick="quick(${idx})">Continue ${Object.values(KB)[idx].icon}</button>`:""}</div>`)};
+const _rd2=renderDash;renderDash=function(){_rd2();const u=USER&&cur();if(u)$("dash").insertAdjacentHTML("afterbegin",`<div class="card" style="display:flex;gap:14px;align-items:center"><span style="font-size:2rem">${u.av}</span><div><b>${esc(u.name)}</b><span class="note" style="margin:0;display:block">${u.cls?esc(u.cls)+" · ":""}Progress report</span></div></div>`)};
+function authBoot(){let id=null;try{id=sessionStorage.getItem("lp_sess")}catch(e){}if(id&&getUsers().some(u=>u.id===id))login(id);else authShow("pick")}
+
+initHome();hud();renderHomeX();authBoot();
+
+</script>
+</body>
+</html>
